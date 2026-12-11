@@ -156,7 +156,8 @@
     cursor: pointer;
     transition: all 0.15s;
   }
-  .secondary-btn:hover { background: var(--warm); }
+  .secondary-btn:hover:not(:disabled) { background: var(--warm); }
+  .secondary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .link-btn {
     background: none; border: none;
@@ -680,7 +681,7 @@
           <div class="user-avatar" id="user-avatar">?</div>
           <span id="user-name">Laster...</span>
         </div>
-        <button class="icon-btn" onclick="toggleImportCard()" title="Importer backup fra Google Drive">📥 Import</button>
+        <button class="icon-btn" onclick="toggleImportCard()" title="Importer backup og verktøy">📥 Import</button>
         <button class="icon-btn" onclick="signOut()" title="Logg ut">Logg ut</button>
       </div>
     </div>
@@ -693,14 +694,14 @@
   </div>
 
   <main>
-    <!-- ── SAFE GOOGLE DRIVE JSON IMPORT CARD ── -->
+    <!-- ── SAFE GOOGLE DRIVE JSON IMPORT & LOCATION REPAIR CARD ── -->
     <div class="import-card" id="import-card" style="display:none;">
       <div class="import-header">
-        <div class="import-title">📥 Importer sikkerhetskopi (dagbok-entries.json)</div>
+        <div class="import-title">📥 Importer sikkerhetskopi & stedsverktøy</div>
         <button class="entry-action-btn" onclick="toggleImportCard()">✕ Lukk</button>
       </div>
       <p class="import-desc">
-        Velg filen <strong>dagbok-entries.json</strong>. Hvis du allerede kjørte en import tidligere uten bilder/sted, kan du krysse av under for å erstatte de tidligere importerte innleggene på nytt med alle bilder og stedsposisjoner.
+        Velg filen <strong>dagbok-entries.json</strong> for å importere minner fra Google Drive. Hvis enkelte innlegg bare viser koordinater (f.eks. 61.21, 10.28), kan du klikke på knappen til høyre for å gjøre dem om til ekte stedsnavn.
       </p>
       <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--bark); cursor:pointer;">
         <input type="checkbox" id="replace-previous-import" checked>
@@ -709,6 +710,9 @@
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <input type="file" id="json-import-input" accept=".json,application/json" style="font-size:13px;">
         <button class="save-btn" id="start-import-btn" onclick="runJsonImport()">Start import</button>
+        <button class="secondary-btn" id="fix-locations-btn" onclick="resolveCoordinateLocations()" style="width:auto; padding:9px 14px; font-size:13px;">
+          📍 Gjør om koordinater til stedsnavn
+        </button>
       </div>
       <div class="progress-wrap" id="import-progress-wrap">
         <div class="progress-fill" id="import-progress-fill"></div>
@@ -1203,7 +1207,6 @@ function toggleImportCard() {
 }
 
 function extractLocationFromOldEntry(old) {
-  // 1. Standard objekt: { lat, lon, name } eller { lat, lng, name/label/address }
   if (old.location && typeof old.location === 'object') {
     const lat = old.location.lat ?? old.location.latitude;
     const lon = old.location.lon ?? old.location.lng ?? old.location.longitude;
@@ -1213,11 +1216,9 @@ function extractLocationFromOldEntry(old) {
       return { lat: lat ?? null, lon: lon ?? null, name };
     }
   }
-  // 2. Ren tekststreng: location: "Follebu, Norge"
   if (typeof old.location === 'string' && old.location.trim()) {
     return { lat: old.lat ?? null, lon: old.lon ?? old.lng ?? null, name: old.location.trim() };
   }
-  // 3. Direkte felter på innlegget (f.eks. place, placeName, lat, lon)
   if (old.place || old.placeName || old.lat != null) {
     const lat = old.lat ?? old.latitude ?? null;
     const lon = old.lon ?? old.lng ?? old.longitude ?? null;
@@ -1260,7 +1261,6 @@ function rawMediaToBlob(rawData, fallbackMime) {
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return new Blob([bytes], { type: mime });
   }
-  // Ren Base64-streng uten data:-prefiks
   const cleanB64 = rawData.replace(/\s/g, '');
   const binary = atob(cleanB64);
   const bytes = new Uint8Array(binary.length);
@@ -1295,7 +1295,6 @@ async function runJsonImport() {
       throw new Error('Fant ingen innlegg i filen.');
     }
 
-    // Hvis brukeren vil erstatte forrige import uten duplikater, slett kun innlegg som matcher datoene i JSON-filen
     if (replacePrev && entries.length > 0) {
       statusEl.textContent = 'Rydder bort forrige import før ny opplasting...';
       const oldDates = new Set(oldEntries.map(o => o.date || o.entry_date).filter(Boolean));
@@ -1323,7 +1322,6 @@ async function runJsonImport() {
         const m = mediaCandidates[mIdx];
         try {
           if (m.rawData.startsWith('http://') || m.rawData.startsWith('https://')) {
-            // Ekstern URL (beholdes direkte hvis den ikke er Base64)
             uploadedMedia.push({ url: m.rawData, type: m.type, name: m.name });
             mediaCount++;
             continue;
@@ -1379,6 +1377,74 @@ async function runJsonImport() {
   } finally {
     btn.disabled = false;
   }
+}
+
+async function resolveCoordinateLocations() {
+  const coordRegex = /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/;
+  const targets = entries.filter(e =>
+    e.location &&
+    e.location.lat != null &&
+    e.location.lon != null &&
+    (!e.location.name || coordRegex.test(e.location.name.trim()))
+  );
+
+  if (targets.length === 0) {
+    toast('Alle steder har allerede et skikkelig stedsnavn ✓');
+    return;
+  }
+
+  const btn = document.getElementById('fix-locations-btn');
+  const progressWrap = document.getElementById('import-progress-wrap');
+  const progressFill = document.getElementById('import-progress-fill');
+  const statusEl = document.getElementById('import-status');
+
+  if (btn) btn.disabled = true;
+  if (progressWrap) progressWrap.style.display = 'block';
+
+  let updated = 0;
+  for (let i = 0; i < targets.length; i++) {
+    const entry = targets[i];
+    const { lat, lon } = entry.location;
+    const pct = Math.round(((i + 1) / targets.length) * 100);
+    if (progressFill) progressFill.style.width = pct + '%';
+    if (statusEl) {
+      statusEl.textContent = `Slår opp stedsnavn ${i + 1} av ${targets.length}...`;
+    }
+
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=no`
+      );
+      const geo = await res.json();
+      const a = geo.address || {};
+      const parts = [
+        a.suburb || a.neighbourhood || a.village || a.town || a.city || a.municipality,
+        a.country
+      ].filter(Boolean);
+
+      if (parts.length > 0) {
+        const newLocation = { lat, lon, name: parts.join(', ') };
+        const { error } = await sb
+          .from('entries')
+          .update({ location: newLocation })
+          .eq('id', entry.id);
+
+        if (!error) updated++;
+      }
+    } catch (err) {
+      console.warn('Klarte ikke slå opp koordinater for innlegg:', entry.id, err);
+    }
+
+    // Respekter OpenStreetMap Nominatim sin grense på maks 1 forespørsel per sekund
+    await new Promise(r => setTimeout(r, 1100));
+  }
+
+  if (btn) btn.disabled = false;
+  if (statusEl) {
+    statusEl.textContent = `✅ Ferdig! Oppdaterte ${updated} av ${targets.length} stedsnavn.`;
+  }
+  await loadEntries();
+  toast(`${updated} stedsnavn oppdatert ✓`);
 }
 
 function guessExtension(mime, filename) {
@@ -1494,10 +1560,10 @@ function fetchLocation() {
       const { latitude: lat, longitude: lon } = pos.coords;
       let placeName = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=no`);
         const geo = await res.json();
         const a = geo.address || {};
-        const parts = [a.suburb || a.neighbourhood || a.village || a.town || a.city, a.country].filter(Boolean);
+        const parts = [a.suburb || a.neighbourhood || a.village || a.town || a.city || a.municipality, a.country].filter(Boolean);
         if (parts.length) placeName = parts.join(', ');
       } catch {}
       currentLocation = { lat, lon, name: placeName };
@@ -2008,7 +2074,7 @@ function formatDateShort(dateStr) {
 }
 
 function escHTML(str) {
-  return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function capitalize(str) {
