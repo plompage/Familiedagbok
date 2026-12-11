@@ -335,4 +335,1694 @@
     position: relative; width: 88px; height: 88px;
     border-radius: 10px; overflow: hidden; border: 1.5px solid var(--parchment);
   }
-  .media-thumb img, .media-thumb video
+  .media-thumb img, .media-thumb video { width: 100%; height: 100%; object-fit: cover; }
+  .media-thumb .remove-media {
+    position: absolute; top: 4px; right: 4px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(44,36,25,0.8); color: white;
+    border: none; cursor: pointer; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  .meta-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--warm); border: 1px solid var(--parchment);
+    border-radius: 8px; padding: 5px 10px;
+    font-size: 12.5px; color: var(--umber);
+  }
+  .meta-chip input[type="datetime-local"] {
+    border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px;
+    color: var(--bark); outline: none; cursor: pointer;
+  }
+  .meta-chip .chip-clear {
+    background: none; border: none; color: var(--sand);
+    cursor: pointer; font-size: 13px; line-height: 1; padding: 0 2px;
+  }
+  .meta-chip .chip-clear:hover { color: var(--danger); }
+
+  .composer-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--parchment);
+    flex-wrap: wrap; gap: 10px;
+  }
+  .attach-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .attach-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 10px;
+    border: 1.5px solid var(--parchment); background: var(--cream);
+    color: var(--umber); font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .attach-btn:hover { background: var(--warm); border-color: var(--sand); color: var(--bark); }
+  .attach-btn.active-loc { background: rgba(92,122,98,0.12); border-color: var(--sage); color: var(--sage); }
+
+  .save-btn {
+    padding: 10px 22px; border-radius: 11px; border: none;
+    background: var(--terracotta); color: white;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 7px;
+    transition: all 0.18s; box-shadow: 0 3px 12px rgba(184,92,56,0.28);
+  }
+  .save-btn:hover:not(:disabled) { background: #a34e2c; transform: translateY(-1px); }
+  .save-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ── SEARCH & FILTER BAR ── */
+  .search-wrap { margin-bottom: 14px; }
+  .search-input {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--parchment);
+    background: #fffdf9;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--bark);
+    outline: none;
+    box-shadow: var(--shadow);
+  }
+  .search-input:focus { border-color: var(--terracotta); }
+
+  .filter-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 5px 14px; border-radius: 20px;
+    border: 1.5px solid var(--parchment); background: #fffdf9;
+    color: var(--umber); font-size: 13px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .filter-pill.active { background: var(--bark); border-color: var(--bark); color: white; }
+  .entry-count { font-size: 13px; color: var(--sand); }
+
+  /* ── ENTRY CARDS ── */
+  .entries-list { display: flex; flex-direction: column; gap: 18px; }
+  .entry-card {
+    background: #fffdf9; border: 1px solid var(--parchment);
+    border-radius: 18px; padding: 22px 24px;
+    box-shadow: var(--shadow); transition: box-shadow 0.2s;
+    animation: fadeUp 0.25s ease;
+  }
+  .entry-card:hover { box-shadow: var(--shadow-lg); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .entry-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 12px; gap: 10px;
+  }
+  .entry-meta-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .entry-author-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    font-size: 11px; font-weight: 600; color: white;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .author-erik  { background: var(--sky); }
+  .author-mia   { background: var(--terracotta); }
+  .author-other { background: var(--umber); }
+
+  .entry-author { font-size: 13.5px; font-weight: 500; color: var(--bark); }
+  .entry-date   { font-size: 12.5px; color: var(--sand); }
+  .entry-tag {
+    padding: 2px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 500; color: white;
+  }
+  .tag-Felles { background: var(--terracotta); }
+  .tag-Liv    { background: var(--sage); }
+  .tag-Lara   { background: var(--lavender); }
+
+  .entry-actions {
+    display: flex; gap: 5px;
+    opacity: 0.75; transition: opacity 0.15s;
+  }
+  .entry-card:hover .entry-actions { opacity: 1; }
+  .entry-action-btn {
+    border: 1px solid var(--parchment); background: var(--cream);
+    border-radius: 8px; padding: 5px 9px; font-size: 12px;
+    color: var(--umber); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .entry-action-btn:hover { background: var(--warm); color: var(--bark); }
+  .entry-action-btn.del:hover { background: rgba(184,56,56,0.1); border-color: var(--danger); color: var(--danger); }
+
+  .entry-body {
+    font-family: 'Lora', serif; font-size: 15.5px; line-height: 1.75;
+    color: var(--bark); white-space: pre-wrap; margin-bottom: 14px;
+  }
+  .entry-media-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .entry-media-item {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--parchment);
+    aspect-ratio: 4/3; cursor: pointer;
+    background: var(--warm);
+  }
+  .entry-media-item img, .entry-media-item video {
+    width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s;
+  }
+  .entry-media-item:hover img { transform: scale(1.03); }
+
+  .entry-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; padding-top: 10px;
+    border-top: 1px solid var(--warm); font-size: 12px; color: var(--sand);
+  }
+  .entry-location {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--sage); text-decoration: none; font-size: 12.5px;
+  }
+  .entry-location:hover { text-decoration: underline; }
+  .edited-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--sand); font-size: 11.5px; cursor: pointer;
+    background: none; border: none; font-family: 'DM Sans', sans-serif;
+    text-decoration: underline dotted;
+  }
+  .edited-badge:hover { color: var(--umber); }
+
+  /* ── EDIT MODAL ── */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(44,36,25,0.5); backdrop-filter: blur(4px);
+    z-index: 200; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fffdf9; border: 1px solid var(--parchment);
+    border-radius: 20px; padding: 28px;
+    max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-title { font-family: 'Lora', serif; font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-cancel {
+    padding: 9px 18px; border-radius: 10px;
+    border: 1.5px solid var(--parchment); background: var(--cream);
+    color: var(--umber); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px;
+  }
+  .history-item { padding: 10px 12px; background: var(--cream); border-radius: 10px; margin-bottom: 8px; font-size: 13px; }
+  .history-item-meta { font-size: 11.5px; color: var(--sand); margin-bottom: 4px; }
+
+  /* ── LIGHTBOX ── */
+  #lightbox {
+    display: none; position: fixed; inset: 0;
+    background: rgba(20,16,12,0.92); z-index: 300;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img, #lightbox video { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
+  #lightbox-close {
+    position: fixed; top: 18px; right: 22px;
+    background: rgba(255,255,255,0.15); border: none; color: white;
+    width: 38px; height: 38px; border-radius: 50%; font-size: 20px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── PDF EXPORT TAB ── */
+  .pdf-panel {
+    background: #fffdf9; border: 1px solid var(--parchment);
+    border-radius: 20px; padding: 28px; box-shadow: var(--shadow);
+  }
+  .pdf-panel h2 { font-family: 'Lora', serif; font-size: 20px; margin-bottom: 6px; }
+  .pdf-panel p  { color: var(--umber); font-size: 14px; margin-bottom: 22px; line-height: 1.6; }
+  .pdf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 520px) { .pdf-grid { grid-template-columns: 1fr; } }
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-group label { font-size: 13px; font-weight: 500; color: var(--umber); }
+  .field-group input, .field-group select {
+    border: 1.5px solid var(--parchment); border-radius: 10px;
+    padding: 9px 13px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--bark); background: var(--cream); outline: none;
+  }
+  .field-group input:focus, .field-group select:focus { border-color: var(--terracotta); }
+
+  /* ── EMPTY & TOAST ── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--sand); }
+  .empty-state .empty-icon { font-size: 42px; margin-bottom: 12px; }
+  .empty-state h3 { font-family: 'Lora', serif; font-size: 18px; color: var(--umber); margin-bottom: 6px; }
+
+  #toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bark); color: white;
+    padding: 11px 22px; border-radius: 30px; font-size: 13.5px;
+    box-shadow: var(--shadow-lg); z-index: 400;
+    transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4); border-top-color: white;
+    border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ── AUTH / FAMILY SETUP SCREEN ── -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-emblem">📖</div>
+      <h1>PluriDiary</h1>
+      <p class="subtitle">Familiens felles dagbok, minnebok og arkiv — trygt lagret i skyen.</p>
+    </div>
+
+    <div id="auth-form-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Logg inn</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Ny konto</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group" id="name-group" style="display:none;">
+          <label class="form-label" for="auth-name">Ditt fornavn (vises på innlegg)</label>
+          <input class="form-input" type="text" id="auth-name" placeholder="F.eks. Erik eller Mia">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="auth-email">E-postadresse</label>
+          <input class="form-input" type="email" id="auth-email" required placeholder="navn@epost.no" autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label class="form-label" for="auth-password">Passord</label>
+            <button type="button" class="link-btn" id="forgot-btn" onclick="handlePasswordReset()">Glemt passord?</button>
+          </div>
+          <input class="form-input" type="password" id="auth-password" required minlength="6" placeholder="Minst 6 tegn" autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="primary-btn" id="auth-submit-btn">Logg inn</button>
+      </form>
+    </div>
+
+    <div id="family-setup-container" style="display:none;">
+      <p class="subtitle" style="margin-bottom:16px; text-align:center;">
+        Velkommen! Opprett en ny familiedagbok, eller skriv inn familiekoden du har fått.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label" for="setup-display-name">Ditt visningsnavn i dagboken</label>
+        <input class="form-input" type="text" id="setup-display-name" placeholder="F.eks. Erik">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="setup-family-name">Navn på familiedagboken</label>
+        <input class="form-input" type="text" id="setup-family-name" value="Vår familie">
+      </div>
+      <button type="button" class="primary-btn" onclick="createFamily()">Opprett familiedagbok</button>
+
+      <div class="divider-text">eller bli med i eksisterende</div>
+
+      <div class="form-group">
+        <label class="form-label" for="join-code">6-sifret familiekode</label>
+        <input class="form-input" type="text" id="join-code" maxlength="6" placeholder="F.eks. A1B2C3" style="text-transform:uppercase; font-family:monospace; letter-spacing:2px;">
+      </div>
+      <button type="button" class="secondary-btn" onclick="joinFamily()">Bli med med familiekode</button>
+
+      <div style="text-align:center; margin-top:16px;">
+        <button type="button" class="link-btn" onclick="signOut()">Logg ut</button>
+      </div>
+    </div>
+
+    <div class="auth-msg" id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <div>
+          <div class="brand-name" id="header-family-name">PluriDiary</div>
+          <div class="brand-sub">
+            <span>Familiekode:</span>
+            <span class="invite-badge" id="header-invite-code" title="Klikk for å kopiere kode til Mia" onclick="copyInviteCode()">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <span id="user-name">Laster...</span>
+        </div>
+        <button class="icon-btn" onclick="toggleImportCard()" title="Importer backup fra Google Drive">📥 Import</button>
+        <button class="icon-btn" onclick="signOut()" title="Logg ut">Logg ut</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-bar">
+    <button class="nav-tab active" data-tab="diary" onclick="switchTab('diary')">✍️ Skriv</button>
+    <button class="nav-tab" data-tab="entries" onclick="switchTab('entries')">📚 Innlegg</button>
+    <button class="nav-tab" data-tab="pdf" onclick="switchTab('pdf')">🖨️ Lag PDF-bok</button>
+  </div>
+
+  <main>
+    <!-- ── SAFE GOOGLE DRIVE JSON IMPORT CARD ── -->
+    <div class="import-card" id="import-card" style="display:none;">
+      <div class="import-header">
+        <div class="import-title">📥 Importer sikkerhetskopi (dagbok-entries.json)</div>
+        <button class="entry-action-btn" onclick="toggleImportCard()">✕ Lukk</button>
+      </div>
+      <p class="import-desc">
+        Velg filen <strong>dagbok-entries.json</strong>. Hvis du allerede kjørte en import tidligere uten bilder/sted, kan du krysse av under for å erstatte de tidligere importerte innleggene på nytt med alle bilder og stedsposisjoner.
+      </p>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--bark); cursor:pointer;">
+        <input type="checkbox" id="replace-previous-import" checked>
+        Erstatt tidligere importerte innlegg slik at vi unngår duplikater
+      </label>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input type="file" id="json-import-input" accept=".json,application/json" style="font-size:13px;">
+        <button class="save-btn" id="start-import-btn" onclick="runJsonImport()">Start import</button>
+      </div>
+      <div class="progress-wrap" id="import-progress-wrap">
+        <div class="progress-fill" id="import-progress-fill"></div>
+      </div>
+      <div class="import-status" id="import-status"></div>
+    </div>
+
+    <!-- ── TAB: WRITE ── -->
+    <div id="tab-diary">
+      <div class="composer-card">
+        <div class="composer-top">
+          <span class="composer-label">Nytt dagbokinnlegg</span>
+          <div class="tag-pills">
+            <button class="tag-pill selected" data-tag="Felles" onclick="selectTag('Felles')">🏡 Felles</button>
+            <button class="tag-pill" data-tag="Liv" onclick="selectTag('Liv')">🌿 Liv</button>
+            <button class="tag-pill" data-tag="Lara" onclick="selectTag('Lara')">🌸 Lara</button>
+          </div>
+        </div>
+
+        <textarea id="entry-text" placeholder="Hva har skjedd i dag? Et øyeblikk, et sitat, en milepæl…" oninput="saveDraft()"></textarea>
+
+        <div class="media-preview-grid" id="media-preview-grid"></div>
+
+        <div class="meta-strip">
+          <div class="meta-chip">
+            📅 <input type="datetime-local" id="entry-datetime" title="Dato og klokkeslett for innlegget">
+          </div>
+          <div class="meta-chip" id="location-chip" style="display:none">
+            📍 <span id="location-label"></span>
+            <button class="chip-clear" onclick="clearLocation()" title="Fjern sted">✕</button>
+          </div>
+        </div>
+
+        <div class="composer-footer">
+          <div class="attach-btns">
+            <button class="attach-btn" onclick="document.getElementById('file-input').click()">🖼️ Bilde / Video</button>
+            <input type="file" id="file-input" accept="image/*,video/*" multiple style="display:none" onchange="handleFiles(this.files)">
+            <button class="attach-btn" id="loc-btn" onclick="fetchLocation()">📍 Legg til sted</button>
+          </div>
+          <button class="save-btn" id="save-btn" onclick="saveEntry()">Lagre innlegg</button>
+        </div>
+      </div>
+
+      <div id="recent-preview"></div>
+    </div>
+
+    <!-- ── TAB: ENTRIES ── -->
+    <div id="tab-entries" style="display:none">
+      <div class="search-wrap">
+        <input type="search" class="search-input" id="search-input" placeholder="🔍 Søk i minner, steder eller forfatter..." oninput="renderEntries()">
+      </div>
+      <div class="filter-bar">
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="Alle" onclick="setFilter('Alle')">Alle</button>
+          <button class="filter-pill" data-filter="Felles" onclick="setFilter('Felles')">🏡 Felles</button>
+          <button class="filter-pill" data-filter="Liv" onclick="setFilter('Liv')">🌿 Liv</button>
+          <button class="filter-pill" data-filter="Lara" onclick="setFilter('Lara')">🌸 Lara</button>
+        </div>
+        <span class="entry-count" id="entry-count"></span>
+      </div>
+      <div class="entries-list" id="entries-list"></div>
+    </div>
+
+    <!-- ── TAB: PDF EXPORT ── -->
+    <div id="tab-pdf" style="display:none">
+      <div class="pdf-panel">
+        <h2>🖨️ Lag PDF-minnebok</h2>
+        <p>Velg tidsperiode og kapittel — vi setter sammen innlegg og bilder til en pen PDF klar til utskrift eller arkivering.</p>
+        <div class="pdf-grid">
+          <div class="field-group">
+            <label>Fra dato</label>
+            <input type="date" id="pdf-from">
+          </div>
+          <div class="field-group">
+            <label>Til dato</label>
+            <input type="date" id="pdf-to">
+          </div>
+          <div class="field-group">
+            <label>Kapittel / Tagg</label>
+            <select id="pdf-tag">
+              <option value="Alle">Alle innlegg</option>
+              <option value="Felles">Felles</option>
+              <option value="Liv">Liv</option>
+              <option value="Lara">Lara</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Boktittel</label>
+            <input type="text" id="pdf-title" value="Familiedagboken">
+          </div>
+        </div>
+        <button class="save-btn" id="pdf-btn" onclick="exportPDF()" style="width:100%;justify-content:center;padding:13px;">
+          📄 Last ned PDF-bok
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── EDIT MODAL ── -->
+<div class="modal-backdrop" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Rediger innlegg</div>
+    <div style="margin-bottom:12px;">
+      <div class="tag-pills" id="edit-tag-pills">
+        <button class="tag-pill" data-tag="Felles" onclick="selectEditTag('Felles')">🏡 Felles</button>
+        <button class="tag-pill" data-tag="Liv" onclick="selectEditTag('Liv')">🌿 Liv</button>
+        <button class="tag-pill" data-tag="Lara" onclick="selectEditTag('Lara')">🌸 Lara</button>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div class="meta-chip">
+        📅 <input type="datetime-local" id="edit-datetime">
+      </div>
+    </div>
+    <textarea id="edit-text" style="width:100%;min-height:130px;border:1.5px solid var(--parchment);border-radius:12px;padding:12px 14px;font-family:'Lora',serif;font-size:15px;line-height:1.7;color:var(--bark);background:var(--cream);outline:none;resize:vertical;"></textarea>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('edit-modal')">Avbryt</button>
+      <button class="save-btn" id="save-edit-btn" onclick="saveEdit()">Lagre endringer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HISTORY MODAL ── -->
+<div class="modal-backdrop" id="history-modal">
+  <div class="modal-box">
+    <div class="modal-title">🕒 Redigeringshistorikk</div>
+    <div id="history-list"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('history-modal')">Lukk</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── LIGHTBOX ── -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div id="lightbox-content" onclick="event.stopPropagation()"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================================
+// KONFIGURASJON — Ferdig koblet til ditt PluriDiary-prosjekt i Supabase
+// ============================================================================
+const SUPABASE_URL = 'https://xqpzafzggiqixuvbapbj.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxcHphZnpnZ2lxaXh1dmJhcGJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjg1MjgsImV4cCI6MjExMjYwNDUyOH0.skR36eJ65A2Fh2r_2c4HEi54hR5jlZ4HdbTMVO0erUk';
+
+const STORAGE_BUCKET = 'family-media';
+const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
+
+// ============================================================================
+// INITIALISERING & STATE
+// ============================================================================
+let sb = null;
+let currentUser = null;
+let currentFamily = null;
+let currentMember = null;
+let entries = [];
+let signedUrlCache = new Map();
+
+let selectedTag = 'Felles';
+let activeFilter = 'Alle';
+let pendingMedia = [];
+let currentLocation = null;
+let editingId = null;
+let editTag = 'Felles';
+let authMode = 'login';
+let realtimeChannel = null;
+
+window.addEventListener('DOMContentLoaded', async () => {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  setNowDatetime();
+  setDefaultPdfDates();
+  restoreDraft();
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    await onUserAuthenticated(session.user);
+  }
+
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session?.user) {
+      await onUserAuthenticated(session.user);
+    } else if (event === 'SIGNED_OUT') {
+      resetToAuthScreen();
+    }
+  });
+});
+
+// ============================================================================
+// AUTENTISERING (E-POST + PASSORD) & FAMILIEOPPSETT
+// ============================================================================
+function switchAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+  document.getElementById('name-group').style.display = mode === 'register' ? 'block' : 'none';
+  document.getElementById('forgot-btn').style.display = mode === 'login' ? 'inline' : 'none';
+  document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Logg inn' : 'Opprett konto';
+  document.getElementById('auth-password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  clearAuthMsg();
+}
+
+function showAuthMsg(text, type = 'error') {
+  const el = document.getElementById('auth-msg');
+  el.textContent = text;
+  el.className = 'auth-msg ' + type;
+}
+
+function clearAuthMsg() {
+  const el = document.getElementById('auth-msg');
+  el.className = 'auth-msg';
+  el.textContent = '';
+}
+
+async function handleAuthSubmit(e) {
+  e.preventDefault();
+  if (!sb) return;
+  clearAuthMsg();
+
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const displayName = document.getElementById('auth-name').value.trim();
+  const btn = document.getElementById('auth-submit-btn');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Vent litt...';
+
+  try {
+    if (authMode === 'register') {
+      if (!displayName) throw new Error('Skriv inn fornavnet ditt.');
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: displayName } }
+      });
+      if (error) throw error;
+      if (data.user && !data.session) {
+        showAuthMsg('Konto opprettet! Sjekk e-posten din for bekreftelseslenke, eller skru av "Confirm email" i Supabase.', 'success');
+      }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+  } catch (err) {
+    showAuthMsg(translateAuthError(err.message), 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === 'login' ? 'Logg inn' : 'Opprett konto';
+  }
+}
+
+async function handlePasswordReset() {
+  const email = document.getElementById('auth-email').value.trim();
+  if (!email) {
+    showAuthMsg('Skriv inn e-postadressen din først, og klikk deretter på «Glemt passord?».', 'error');
+    return;
+  }
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+  if (error) showAuthMsg(error.message, 'error');
+  else showAuthMsg('Lenke for å tilbakestille passord er sendt til ' + email, 'success');
+}
+
+function translateAuthError(msg) {
+  if (!msg) return 'Noe gikk galt.';
+  if (msg.includes('Invalid login credentials')) return 'Feil e-postadresse eller passord.';
+  if (msg.includes('User already registered')) return 'Denne e-postadressen er allerede registrert. Velg «Logg inn».';
+  if (msg.includes('Password should be at least')) return 'Passordet må være på minst 6 tegn.';
+  return msg;
+}
+
+async function onUserAuthenticated(user) {
+  currentUser = user;
+  clearAuthMsg();
+
+  const { data: memberships, error } = await sb
+    .from('family_members')
+    .select('*, families(*)')
+    .eq('user_id', user.id)
+    .limit(1);
+
+  if (error) {
+    showAuthMsg('Kunne ikke laste familieprofil: ' + error.message, 'error');
+    return;
+  }
+
+  if (memberships && memberships.length > 0) {
+    currentMember = memberships[0];
+    currentFamily = memberships[0].families;
+    enterMainApp();
+  } else {
+    document.getElementById('auth-form-container').style.display = 'none';
+    document.getElementById('family-setup-container').style.display = 'block';
+    const savedName = user.user_metadata?.display_name || user.email.split('@')[0];
+    document.getElementById('setup-display-name').value = capitalize(savedName);
+  }
+}
+
+async function createFamily() {
+  clearAuthMsg();
+  const displayName = document.getElementById('setup-display-name').value.trim();
+  const familyName = document.getElementById('setup-family-name').value.trim() || 'Vår familie';
+  if (!displayName) return showAuthMsg('Skriv inn visningsnavnet ditt.', 'error');
+
+  try {
+    const { data: fam, error: famErr } = await sb
+      .from('families')
+      .insert({ name: familyName, created_by: currentUser.id })
+      .select()
+      .single();
+    if (famErr) throw famErr;
+
+    const { data: mem, error: memErr } = await sb
+      .from('family_members')
+      .insert({
+        family_id: fam.id,
+        user_id: currentUser.id,
+        display_name: displayName,
+        role: 'admin'
+      })
+      .select()
+      .single();
+    if (memErr) throw memErr;
+
+    currentFamily = fam;
+    currentMember = mem;
+    enterMainApp();
+  } catch (err) {
+    showAuthMsg('Kunne ikke opprette familie: ' + err.message, 'error');
+  }
+}
+
+async function joinFamily() {
+  clearAuthMsg();
+  const displayName = document.getElementById('setup-display-name').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (!displayName) return showAuthMsg('Skriv inn visningsnavnet ditt.', 'error');
+  if (code.length < 4) return showAuthMsg('Skriv inn en gyldig familiekode.', 'error');
+
+  try {
+    const { data: fam, error: findErr } = await sb
+      .from('families')
+      .select('*')
+      .eq('invite_code', code)
+      .maybeSingle();
+
+    if (findErr || !fam) {
+      throw new Error('Fant ingen familie med denne koden. Sjekk at koden er skrevet riktig.');
+    }
+
+    const { data: mem, error: memErr } = await sb
+      .from('family_members')
+      .insert({
+        family_id: fam.id,
+        user_id: currentUser.id,
+        display_name: displayName,
+        role: 'member'
+      })
+      .select()
+      .single();
+    if (memErr) throw memErr;
+
+    currentFamily = fam;
+    currentMember = mem;
+    enterMainApp();
+  } catch (err) {
+    showAuthMsg(err.message, 'error');
+  }
+}
+
+async function signOut() {
+  if (realtimeChannel && sb) {
+    await sb.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+  if (sb) await sb.auth.signOut();
+  resetToAuthScreen();
+}
+
+function resetToAuthScreen() {
+  currentUser = null;
+  currentFamily = null;
+  currentMember = null;
+  entries = [];
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('auth-form-container').style.display = 'block';
+  document.getElementById('family-setup-container').style.display = 'none';
+}
+
+async function enterMainApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  document.getElementById('header-family-name').textContent = currentFamily.name;
+  document.getElementById('header-invite-code').textContent = currentFamily.invite_code;
+  document.getElementById('user-name').textContent = currentMember.display_name;
+  document.getElementById('user-avatar').textContent = currentMember.display_name[0].toUpperCase();
+
+  await loadEntries();
+  subscribeToRealtime();
+}
+
+function copyInviteCode() {
+  if (!currentFamily?.invite_code) return;
+  navigator.clipboard?.writeText(currentFamily.invite_code);
+  toast('Familiekode kopiert: ' + currentFamily.invite_code);
+}
+
+// ============================================================================
+// DATABASE & REALTIME (SUPABASE)
+// ============================================================================
+async function loadEntries() {
+  const { data, error } = await sb
+    .from('entries')
+    .select('*')
+    .eq('family_id', currentFamily.id)
+    .order('entry_date', { ascending: false });
+
+  if (error) {
+    toast('Kunne ikke hente innlegg: ' + error.message);
+    return;
+  }
+
+  entries = data || [];
+  await hydrateMediaUrls(entries);
+  renderRecentPreview();
+  renderEntries();
+
+  if (entries.length === 0) {
+    document.getElementById('import-card').style.display = 'flex';
+  }
+}
+
+function subscribeToRealtime() {
+  if (realtimeChannel) return;
+  realtimeChannel = sb
+    .channel('entries-changes-' + currentFamily.id)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'entries', filter: 'family_id=eq.' + currentFamily.id },
+      async () => {
+        await loadEntries();
+      }
+    )
+    .subscribe();
+}
+
+async function hydrateMediaUrls(entryList) {
+  const pathsToSign = [];
+  for (const e of entryList) {
+    if (!Array.isArray(e.media)) continue;
+    for (const m of e.media) {
+      if (m.path && !signedUrlCache.has(m.path)) {
+        pathsToSign.push(m.path);
+      }
+    }
+  }
+
+  if (pathsToSign.length > 0) {
+    const { data, error } = await sb.storage
+      .from(STORAGE_BUCKET)
+      .createSignedUrls(pathsToSign, 60 * 60 * 6);
+    if (!error && data) {
+      for (const item of data) {
+        if (item.signedUrl) signedUrlCache.set(item.path, item.signedUrl);
+      }
+    }
+  }
+
+  for (const e of entryList) {
+    if (!Array.isArray(e.media)) continue;
+    for (const m of e.media) {
+      if (m.path && signedUrlCache.has(m.path)) {
+        m.url = signedUrlCache.get(m.path);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// FORBEDRET IMPORT (STØTTER ALLE BILDE- OG STEDSFORMATER FRA GAMMEL JSON)
+// ============================================================================
+function toggleImportCard() {
+  const card = document.getElementById('import-card');
+  card.style.display = card.style.display === 'none' ? 'flex' : 'none';
+}
+
+function extractLocationFromOldEntry(old) {
+  // 1. Standard objekt: { lat, lon, name } eller { lat, lng, name/label/address }
+  if (old.location && typeof old.location === 'object') {
+    const lat = old.location.lat ?? old.location.latitude;
+    const lon = old.location.lon ?? old.location.lng ?? old.location.longitude;
+    const name = old.location.name || old.location.label || old.location.place || old.location.address
+      || (lat != null && lon != null ? `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}` : '');
+    if (name || (lat != null && lon != null)) {
+      return { lat: lat ?? null, lon: lon ?? null, name };
+    }
+  }
+  // 2. Ren tekststreng: location: "Follebu, Norge"
+  if (typeof old.location === 'string' && old.location.trim()) {
+    return { lat: old.lat ?? null, lon: old.lon ?? old.lng ?? null, name: old.location.trim() };
+  }
+  // 3. Direkte felter på innlegget (f.eks. place, placeName, lat, lon)
+  if (old.place || old.placeName || old.lat != null) {
+    const lat = old.lat ?? old.latitude ?? null;
+    const lon = old.lon ?? old.lng ?? old.longitude ?? null;
+    const name = old.place || old.placeName || (lat != null && lon != null ? `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}` : '');
+    if (name) return { lat, lon, name };
+  }
+  return null;
+}
+
+function extractMediaItemsFromOldEntry(old) {
+  const rawList = old.media || old.images || old.photos || old.attachments || [];
+  if (!Array.isArray(rawList)) return [];
+
+  const result = [];
+  for (let i = 0; i < rawList.length; i++) {
+    const item = rawList[i];
+    if (typeof item === 'string' && item.length > 50) {
+      result.push({ rawData: item, type: 'image/jpeg', name: `bilde_${i}.jpg` });
+    } else if (item && typeof item === 'object') {
+      const rawData = item.data || item.dataUrl || item.url || item.src || item.base64 || item.content;
+      if (typeof rawData === 'string' && rawData.length > 50) {
+        result.push({
+          rawData,
+          type: item.type || item.mimeType || 'image/jpeg',
+          name: item.name || item.fileName || `media_${i}.jpg`
+        });
+      }
+    }
+  }
+  return result;
+}
+
+function rawMediaToBlob(rawData, fallbackMime) {
+  if (rawData.startsWith('data:')) {
+    const [header, base64] = rawData.split(',');
+    const mimeMatch = header.match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : (fallbackMime || 'image/jpeg');
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+  // Ren Base64-streng uten data:-prefiks
+  const cleanB64 = rawData.replace(/\s/g, '');
+  const binary = atob(cleanB64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: fallbackMime || 'image/jpeg' });
+}
+
+async function runJsonImport() {
+  const fileInput = document.getElementById('json-import-input');
+  const file = fileInput.files?.[0];
+  if (!file) {
+    toast('Velg dagbok-entries.json-filen først');
+    return;
+  }
+
+  const replacePrev = document.getElementById('replace-previous-import').checked;
+  const btn = document.getElementById('start-import-btn');
+  const progressWrap = document.getElementById('import-progress-wrap');
+  const progressFill = document.getElementById('import-progress-fill');
+  const statusEl = document.getElementById('import-status');
+
+  btn.disabled = true;
+  progressWrap.style.display = 'block';
+  statusEl.textContent = 'Leser JSON-fil...';
+
+  try {
+    const rawText = await file.text();
+    const parsed = JSON.parse(rawText);
+    const oldEntries = Array.isArray(parsed) ? parsed : (parsed.entries || []);
+
+    if (!oldEntries.length) {
+      throw new Error('Fant ingen innlegg i filen.');
+    }
+
+    // Hvis brukeren vil erstatte forrige import uten duplikater, slett kun innlegg som matcher datoene i JSON-filen
+    if (replacePrev && entries.length > 0) {
+      statusEl.textContent = 'Rydder bort forrige import før ny opplasting...';
+      const oldDates = new Set(oldEntries.map(o => o.date || o.entry_date).filter(Boolean));
+      const toDelete = entries.filter(e => oldDates.has(e.entry_date));
+      for (const item of toDelete) {
+        await sb.from('entries').delete().eq('id', item.id);
+      }
+    }
+
+    let importedCount = 0;
+    let mediaCount = 0;
+    let locationCount = 0;
+    const total = oldEntries.length;
+
+    for (let i = 0; i < total; i++) {
+      const old = oldEntries[i];
+      const pct = Math.round(((i + 1) / total) * 100);
+      progressFill.style.width = pct + '%';
+      statusEl.textContent = `Importerer innlegg ${i + 1} av ${total} (${mediaCount} bilder/videoer lastet opp)...`;
+
+      const uploadedMedia = [];
+      const mediaCandidates = extractMediaItemsFromOldEntry(old);
+
+      for (let mIdx = 0; mIdx < mediaCandidates.length; mIdx++) {
+        const m = mediaCandidates[mIdx];
+        try {
+          if (m.rawData.startsWith('http://') || m.rawData.startsWith('https://')) {
+            // Ekstern URL (beholdes direkte hvis den ikke er Base64)
+            uploadedMedia.push({ url: m.rawData, type: m.type, name: m.name });
+            mediaCount++;
+            continue;
+          }
+
+          const blob = rawMediaToBlob(m.rawData, m.type);
+          const ext = guessExtension(blob.type, m.name);
+          const storagePath = `${currentFamily.id}/imported_${Date.now()}_${i}_${mIdx}.${ext}`;
+          const { error: upErr } = await sb.storage
+            .from(STORAGE_BUCKET)
+            .upload(storagePath, blob, { contentType: blob.type, upsert: true });
+
+          if (upErr) {
+            console.error('Feil ved opplasting til Storage:', upErr);
+          } else {
+            uploadedMedia.push({
+              path: storagePath,
+              type: blob.type,
+              name: m.name || `media_${mIdx}.${ext}`
+            });
+            mediaCount++;
+          }
+        } catch (mediaErr) {
+          console.warn('Hoppet over ett vedlegg under import:', mediaErr);
+        }
+      }
+
+      const loc = extractLocationFromOldEntry(old);
+      if (loc) locationCount++;
+
+      const row = {
+        family_id: currentFamily.id,
+        user_id: currentUser.id,
+        author_name: old.author || old.author_name || currentMember.display_name,
+        tag: ['Felles', 'Liv', 'Lara'].includes(old.tag) ? old.tag : 'Felles',
+        text: old.text || '',
+        media: uploadedMedia,
+        location: loc,
+        edit_history: Array.isArray(old.editHistory) ? old.editHistory : (Array.isArray(old.edit_history) ? old.edit_history : []),
+        entry_date: old.date || old.entry_date || new Date().toISOString()
+      };
+
+      const { error: insErr } = await sb.from('entries').insert(row);
+      if (insErr) throw insErr;
+      importedCount++;
+    }
+
+    statusEl.textContent = `✅ Ferdig! Importerte ${importedCount} innlegg, ${mediaCount} bilder/videoer og ${locationCount} stedsposisjoner.`;
+    toast(`${importedCount} innlegg og ${mediaCount} bilder importert!`);
+    await loadEntries();
+  } catch (err) {
+    statusEl.textContent = '❌ Feil under import: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function guessExtension(mime, filename) {
+  if (filename && filename.includes('.')) return filename.split('.').pop().toLowerCase();
+  if (!mime) return 'jpg';
+  if (mime.includes('png')) return 'png';
+  if (mime.includes('webp')) return 'webp';
+  if (mime.includes('mp4')) return 'mp4';
+  if (mime.includes('quicktime') || mime.includes('mov')) return 'mov';
+  return 'jpg';
+}
+
+// ============================================================================
+// KOMPONERING, KLADD & MEDIAOPPLASTING
+// ============================================================================
+function saveDraft() {
+  const text = document.getElementById('entry-text').value;
+  localStorage.setItem('pluridiary_draft', text);
+}
+
+function restoreDraft() {
+  const draft = localStorage.getItem('pluridiary_draft');
+  if (draft) document.getElementById('entry-text').value = draft;
+}
+
+function setNowDatetime() {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById('entry-datetime').value = now.toISOString().slice(0, 16);
+}
+
+function selectTag(tag) {
+  selectedTag = tag;
+  document.querySelectorAll('#tab-diary .tag-pill').forEach(p => {
+    p.classList.toggle('selected', p.dataset.tag === tag);
+  });
+}
+
+async function handleFiles(files) {
+  for (const file of Array.from(files)) {
+    if (file.type.startsWith('image/')) {
+      const compressedBlob = await compressImageToBlob(file, 1400, 0.84);
+      const previewUrl = URL.createObjectURL(compressedBlob);
+      pendingMedia.push({
+        file: compressedBlob,
+        previewUrl,
+        type: 'image/jpeg',
+        name: file.name.replace(/\.[^.]+$/, '.jpg')
+      });
+      renderMediaPreviews();
+    } else if (file.type.startsWith('video/')) {
+      if (file.size > MAX_VIDEO_BYTES) {
+        toast('Videoen er over 45 MB — velg et kortere klipp.');
+        continue;
+      }
+      const previewUrl = URL.createObjectURL(file);
+      pendingMedia.push({
+        file,
+        previewUrl,
+        type: file.type,
+        name: file.name
+      });
+      renderMediaPreviews();
+    }
+  }
+  document.getElementById('file-input').value = '';
+}
+
+function compressImageToBlob(file, maxDim, quality) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+        else { width = Math.round(width * maxDim / height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+    };
+    img.src = url;
+  });
+}
+
+function renderMediaPreviews() {
+  const grid = document.getElementById('media-preview-grid');
+  grid.innerHTML = pendingMedia.map((m, i) => `
+    <div class="media-thumb">
+      ${m.type.startsWith('video/')
+        ? `<video src="${m.previewUrl}" muted></video>`
+        : `<img src="${m.previewUrl}" alt="">`}
+      <button class="remove-media" onclick="removeMedia(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeMedia(idx) {
+  URL.revokeObjectURL(pendingMedia[idx].previewUrl);
+  pendingMedia.splice(idx, 1);
+  renderMediaPreviews();
+}
+
+function fetchLocation() {
+  const btn = document.getElementById('loc-btn');
+  btn.textContent = '📍 Henter…';
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      let placeName = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+        const geo = await res.json();
+        const a = geo.address || {};
+        const parts = [a.suburb || a.neighbourhood || a.village || a.town || a.city, a.country].filter(Boolean);
+        if (parts.length) placeName = parts.join(', ');
+      } catch {}
+      currentLocation = { lat, lon, name: placeName };
+      document.getElementById('location-label').textContent = placeName;
+      document.getElementById('location-chip').style.display = 'inline-flex';
+      btn.textContent = '📍 Sted lagt til';
+      btn.classList.add('active-loc');
+    },
+    () => {
+      btn.textContent = '📍 Legg til sted';
+      toast('Kunne ikke hente posisjon — sjekk tillatelser i nettleseren.');
+    },
+    { timeout: 10000 }
+  );
+}
+
+function clearLocation() {
+  currentLocation = null;
+  document.getElementById('location-chip').style.display = 'none';
+  const btn = document.getElementById('loc-btn');
+  btn.textContent = '📍 Legg til sted';
+  btn.classList.remove('active-loc');
+}
+
+async function saveEntry() {
+  const text = document.getElementById('entry-text').value.trim();
+  if (!text && pendingMedia.length === 0) {
+    toast('Skriv noe eller legg til et bilde først');
+    return;
+  }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Lagrer…';
+
+  try {
+    const uploadedMedia = [];
+    for (let i = 0; i < pendingMedia.length; i++) {
+      const m = pendingMedia[i];
+      const ext = guessExtension(m.type, m.name);
+      const storagePath = `${currentFamily.id}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: upErr } = await sb.storage
+        .from(STORAGE_BUCKET)
+        .upload(storagePath, m.file, { contentType: m.type });
+
+      if (upErr) throw upErr;
+      uploadedMedia.push({
+        path: storagePath,
+        type: m.type,
+        name: m.name
+      });
+      URL.revokeObjectURL(m.previewUrl);
+    }
+
+    const dtVal = document.getElementById('entry-datetime').value;
+    const entryDate = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
+
+    const { error: insErr } = await sb.from('entries').insert({
+      family_id: currentFamily.id,
+      user_id: currentUser.id,
+      author_name: currentMember.display_name,
+      tag: selectedTag,
+      text,
+      media: uploadedMedia,
+      location: currentLocation,
+      edit_history: [],
+      entry_date: entryDate
+    });
+
+    if (insErr) throw insErr;
+
+    document.getElementById('entry-text').value = '';
+    localStorage.removeItem('pluridiary_draft');
+    pendingMedia = [];
+    renderMediaPreviews();
+    clearLocation();
+    setNowDatetime();
+    selectTag('Felles');
+
+    await loadEntries();
+    toast('Innlegg lagret ✓');
+  } catch (e) {
+    toast('Feil ved lagring: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Lagre innlegg';
+  }
+}
+
+// ============================================================================
+// VISNING, SØK, REDIGERING & SLETTING
+// ============================================================================
+function switchTab(tab) {
+  ['diary', 'entries', 'pdf'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  if (tab === 'entries') renderEntries();
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.filter === f);
+  });
+  renderEntries();
+}
+
+function renderRecentPreview() {
+  const el = document.getElementById('recent-preview');
+  if (!entries.length) { el.innerHTML = ''; return; }
+  const recent = entries.slice(0, 3);
+  el.innerHTML = `
+    <div style="font-size:13px;font-weight:500;color:var(--sand);margin-bottom:10px;letter-spacing:.03em;text-transform:uppercase;">
+      Siste innlegg
+    </div>
+    <div class="entries-list">${recent.map(entryCardHTML).join('')}</div>
+  `;
+}
+
+function renderEntries() {
+  const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+  let filtered = activeFilter === 'Alle'
+    ? entries
+    : entries.filter(e => e.tag === activeFilter);
+
+  if (query) {
+    filtered = filtered.filter(e =>
+      (e.text || '').toLowerCase().includes(query) ||
+      (e.author_name || '').toLowerCase().includes(query) ||
+      (e.location?.name || '').toLowerCase().includes(query)
+    );
+  }
+
+  document.getElementById('entry-count').textContent =
+    `${filtered.length} ${filtered.length === 1 ? 'innlegg' : 'innlegg'}`;
+
+  const list = document.getElementById('entries-list');
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>Ingen innlegg funnet</h3>
+        <p>${query ? 'Prøv et annet søkeord.' : 'Skriv det første dagbokinnlegget under «Skriv»-fanen!'}</p>
+      </div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(entryCardHTML).join('');
+}
+
+function entryCardHTML(e) {
+  const authorName = e.author_name || 'Ukjent';
+  const aClass = authorName.toLowerCase() === 'erik' ? 'author-erik'
+               : authorName.toLowerCase() === 'mia'  ? 'author-mia'
+               : 'author-other';
+
+  const dateStr = formatDate(e.entry_date);
+  const mediaHTML = (e.media && e.media.length)
+    ? `<div class="entry-media-grid">${e.media.map(m => {
+        if (!m.url) return '';
+        return m.type?.startsWith('video/')
+          ? `<div class="entry-media-item" onclick="openLightbox('${m.url}','video')"><video src="${m.url}" muted></video></div>`
+          : `<div class="entry-media-item" onclick="openLightbox('${m.url}','image')"><img src="${m.url}" loading="lazy" alt=""></div>`;
+      }).join('')}</div>`
+    : '';
+
+  let locHTML = '<span></span>';
+  if (e.location && (e.location.name || (e.location.lat != null && e.location.lon != null))) {
+    const label = escHTML(e.location.name || `${e.location.lat}, ${e.location.lon}`);
+    if (e.location.lat != null && e.location.lon != null) {
+      locHTML = `<a class="entry-location" href="https://www.openstreetmap.org/?mlat=${e.location.lat}&mlon=${e.location.lon}#map=15/${e.location.lat}/${e.location.lon}" target="_blank" rel="noopener">📍 ${label}</a>`;
+    } else {
+      locHTML = `<span class="entry-location">📍 ${label}</span>`;
+    }
+  }
+
+  const history = Array.isArray(e.edit_history) ? e.edit_history : [];
+  const editedHTML = history.length
+    ? `<button class="edited-badge" onclick="showHistory('${e.id}')">✏️ Redigert ${history.length} ${history.length === 1 ? 'gang' : 'ganger'}</button>`
+    : '';
+
+  return `
+    <div class="entry-card">
+      <div class="entry-header">
+        <div class="entry-meta-left">
+          <div class="entry-author-dot ${aClass}">${escHTML(authorName[0].toUpperCase())}</div>
+          <div>
+            <span class="entry-author">${escHTML(authorName)}</span>
+            <span class="entry-date"> · ${dateStr}</span>
+          </div>
+          <span class="entry-tag tag-${escHTML(e.tag)}">${escHTML(e.tag)}</span>
+        </div>
+        <div class="entry-actions">
+          <button class="entry-action-btn" onclick="openEdit('${e.id}')">Rediger</button>
+          <button class="entry-action-btn del" onclick="deleteEntry('${e.id}')">Slett</button>
+        </div>
+      </div>
+      ${e.text ? `<div class="entry-body">${escHTML(e.text)}</div>` : ''}
+      ${mediaHTML}
+      <div class="entry-footer">
+        ${locHTML}
+        ${editedHTML}
+      </div>
+    </div>
+  `;
+}
+
+function openEdit(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  editTag = e.tag;
+  document.getElementById('edit-text').value = e.text || '';
+  const d = new Date(e.entry_date);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  document.getElementById('edit-datetime').value = d.toISOString().slice(0, 16);
+  selectEditTag(e.tag);
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function selectEditTag(tag) {
+  editTag = tag;
+  document.querySelectorAll('#edit-tag-pills .tag-pill').forEach(p => {
+    p.classList.toggle('selected', p.dataset.tag === tag);
+  });
+}
+
+async function saveEdit() {
+  const e = entries.find(x => x.id === editingId);
+  if (!e) return;
+
+  const newText = document.getElementById('edit-text').value.trim();
+  const newDt = document.getElementById('edit-datetime').value;
+  const newDate = newDt ? new Date(newDt).toISOString() : e.entry_date;
+
+  const history = Array.isArray(e.edit_history) ? [...e.edit_history] : [];
+  history.push({
+    editedAt: new Date().toISOString(),
+    editedBy: currentMember.display_name,
+    previousText: e.text
+  });
+
+  const btn = document.getElementById('save-edit-btn');
+  btn.disabled = true;
+
+  try {
+    const { error } = await sb
+      .from('entries')
+      .update({
+        text: newText,
+        tag: editTag,
+        entry_date: newDate,
+        edit_history: history
+      })
+      .eq('id', e.id);
+
+    if (error) throw error;
+    closeModal('edit-modal');
+    await loadEntries();
+    toast('Endringer lagret ✓');
+  } catch (err) {
+    toast('Feil ved lagring: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showHistory(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e || !Array.isArray(e.edit_history)) return;
+  document.getElementById('history-list').innerHTML = e.edit_history.slice().reverse().map(h => `
+    <div class="history-item">
+      <div class="history-item-meta">${escHTML(h.editedBy)} · ${formatDate(h.editedAt)}</div>
+      <div style="white-space:pre-wrap;font-family:'Lora',serif;">${escHTML(h.previousText || '(tom)')}</div>
+    </div>
+  `).join('');
+  document.getElementById('history-modal').classList.add('open');
+}
+
+async function deleteEntry(id) {
+  if (!confirm('Slette dette innlegget? Dette kan ikke angres.')) return;
+  const target = entries.find(x => x.id === id);
+
+  try {
+    if (target && Array.isArray(target.media)) {
+      const paths = target.media.map(m => m.path).filter(Boolean);
+      if (paths.length > 0) {
+        await sb.storage.from(STORAGE_BUCKET).remove(paths);
+      }
+    }
+
+    const { error } = await sb.from('entries').delete().eq('id', id);
+    if (error) throw error;
+
+    await loadEntries();
+    toast('Innlegg slettet');
+  } catch (err) {
+    toast('Feil ved sletting: ' + err.message);
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openLightbox(src, type) {
+  const c = document.getElementById('lightbox-content');
+  c.innerHTML = type === 'video'
+    ? `<video src="${src}" controls autoplay style="max-width:92vw;max-height:88vh;border-radius:12px;"></video>`
+    : `<img src="${src}" alt="">`;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-content').innerHTML = '';
+}
+
+// ============================================================================
+// PDF-BOK EKSPORT
+// ============================================================================
+function setDefaultPdfDates() {
+  const now = new Date();
+  const yStart = new Date(now.getFullYear(), 0, 1);
+  document.getElementById('pdf-from').value = yStart.toISOString().slice(0, 10);
+  document.getElementById('pdf-to').value = now.toISOString().slice(0, 10);
+}
+
+async function exportPDF() {
+  const from = document.getElementById('pdf-from').value;
+  const to   = document.getElementById('pdf-to').value;
+  const tag  = document.getElementById('pdf-tag').value;
+  const title = document.getElementById('pdf-title').value || 'Familiedagboken';
+
+  let list = entries.slice().reverse();
+  if (tag !== 'Alle') list = list.filter(e => e.tag === tag);
+  if (from) list = list.filter(e => e.entry_date >= from + 'T00:00:00');
+  if (to)   list = list.filter(e => e.entry_date <= to + 'T23:59:59');
+
+  if (!list.length) {
+    toast('Ingen innlegg i valgt periode');
+    return;
+  }
+
+  const btn = document.getElementById('pdf-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Lager PDF…';
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, H = 297, M = 22, CW = W - M * 2;
+
+    doc.setFillColor(250, 247, 242);
+    doc.rect(0, 0, W, H, 'F');
+    doc.setDrawColor(184, 92, 56);
+    doc.setLineWidth(0.8);
+    doc.line(M, 90, W - M, 90);
+    doc.setFont('times', 'bold');
+    doc.setFontSize(28);
+    doc.setTextColor(44, 36, 25);
+    doc.text(title, W / 2, 114, { align: 'center' });
+    doc.setFont('times', 'italic');
+    doc.setFontSize(13);
+    doc.setTextColor(107, 87, 68);
+    const sub = `${from ? formatDateShort(from) : 'Begynnelsen'} — ${to ? formatDateShort(to) : 'I dag'} · ${list.length} minner`;
+    doc.text(sub, W / 2, 128, { align: 'center' });
+    doc.line(M, 140, W - M, 140);
+
+    doc.addPage();
+    let y = M;
+
+    const addNewPageIfNeeded = (needed) => {
+      if (y + needed > H - M) {
+        doc.addPage();
+        y = M;
+      }
+    };
+
+    const tagColors = {
+      Felles: [184, 92, 56],
+      Liv: [92, 122, 98],
+      Lara: [123, 97, 150]
+    };
+
+    for (const e of list) {
+      addNewPageIfNeeded(32);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(163, 146, 126);
+      doc.text(`${formatDate(e.entry_date)}  ·  ${e.author_name || ''}`, M, y);
+
+      const tc = tagColors[e.tag] || [184, 92, 56];
+      doc.setFillColor(...tc);
+      const tagW = doc.getTextWidth(e.tag) + 7;
+      doc.roundedRect(W - M - tagW, y - 3.8, tagW, 5.2, 2, 2, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8);
+      doc.text(e.tag, W - M - tagW + 3.5, y);
+      y += 6;
+
+      if (e.text) {
+        doc.setFont('times', 'normal');
+        doc.setFontSize(11.5);
+        doc.setTextColor(44, 36, 25);
+        const cleanText = sanitizePdfText(e.text);
+        const lines = doc.splitTextToSize(cleanText, CW);
+        for (const line of lines) {
+          addNewPageIfNeeded(6.5);
+          doc.text(line, M, y);
+          y += 5.8;
+        }
+        y += 3;
+      }
+
+      const imgs = (e.media || []).filter(m => m.type?.startsWith('image/') && m.url);
+      if (imgs.length) {
+        const imgW = imgs.length === 1 ? Math.min(CW, 115) : (CW - 6) / 2;
+        let col = 0;
+        let rowMaxH = 0;
+
+        for (const img of imgs) {
+          try {
+            const loaded = await loadImageForPdf(img.url);
+            const aspect = loaded.height / loaded.width;
+            const imgH = Math.min(imgW * aspect, 95);
+            addNewPageIfNeeded(imgH + 6);
+
+            const x = M + col * (imgW + 6);
+            doc.addImage(loaded.dataUrl, 'JPEG', x, y, imgW, imgH);
+            rowMaxH = Math.max(rowMaxH, imgH);
+            col++;
+            if (col === 2 || imgs.length === 1) {
+              col = 0;
+              y += rowMaxH + 5;
+              rowMaxH = 0;
+            }
+          } catch {}
+        }
+        if (col === 1) y += rowMaxH + 5;
+      }
+
+      if (e.location?.name) {
+        addNewPageIfNeeded(8);
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(9);
+        doc.setTextColor(92, 122, 98);
+        doc.text('Sted: ' + sanitizePdfText(e.location.name), M, y);
+        y += 5;
+      }
+
+      doc.setDrawColor(232, 223, 208);
+      doc.setLineWidth(0.4);
+      doc.line(M, y + 2, W - M, y + 2);
+      y += 10;
+    }
+
+    doc.save(`${title.toLowerCase().replace(/\s+/g, '-')}.pdf`);
+    toast('PDF-bok lastet ned ✓');
+  } catch (e) {
+    toast('PDF-feil: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '📄 Last ned PDF-bok';
+  }
+}
+
+function loadImageForPdf(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      resolve({
+        dataUrl: canvas.toDataURL('image/jpeg', 0.85),
+        width: img.naturalWidth,
+        height: img.naturalHeight
+      });
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function sanitizePdfText(str) {
+  return str.replace(/[^\u0009\u000A\u000D\u0020-\u00FF\u2013\u2014\u2018-\u201D\u2026]/g, '');
+}
+
+// ============================================================================
+// HJELPEFUNKSJONER
+// ============================================================================
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('no-NO', { day: 'numeric', month: 'long', year: 'numeric' })
+    + ' kl. ' + d.toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDateShort(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('no-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function escHTML(str) {
+  return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+}
+
+function capitalize(str) {
+  return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
