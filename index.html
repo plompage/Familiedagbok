@@ -2,11 +2,12 @@
 <html lang="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PluriDiary">
-<meta name="theme-color" content="#f5efe6">
+<meta name="theme-color" content="#faf7f2">
+<meta name="mobile-web-app-capable" content="yes">
 <title>PluriDiary — Felles familiedagbok & oppskrifter</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -20,9 +21,9 @@
     --parchment: #e8dfd0;
     --bark: #2c2419;
     --umber: #6b5744;
-    --sand: #a3927e;
-    --terracotta: #b85c38;
-    --sage: #5c7a62;
+    --sand: #74644f;        /* mørkere for WCAG-kontrast (≥4.5:1) */
+    --terracotta: #ad5332;
+    --sage: #4f6b55;
     --sky: #4a6fa5;
     --lavender: #7b6196;
     --amber: #c4853a;
@@ -32,6 +33,7 @@
     --shadow-lg: 0 8px 40px rgba(44,36,25,0.14);
   }
 
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     font-family: 'DM Sans', sans-serif;
     background: var(--cream);
@@ -253,7 +255,7 @@
 
   /* ── NAV TABS ── */
   .nav-bar {
-    max-width: 780px; margin: 16px auto 0;
+    max-width: 780px; width: 100%; margin: 16px auto 0;
     padding: 0 20px;
     display: flex; gap: 6px;
     flex-wrap: wrap;
@@ -738,29 +740,191 @@
     border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ══════════════════════════════════════════════════════════════════
+     UNIVERSELL UTFORMING & MOBIL (iPhone / Android, f.eks. Honor)
+     ══════════════════════════════════════════════════════════════════ */
+  body, #auth-screen, #app { min-height: 100dvh; }
+  button, a, input, select, textarea, label { touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: rgba(173,83,50,0.15); }
+
+  /* Tydelig fokusmarkering for tastatur og skjermleser */
+  :focus-visible {
+    outline: 3px solid var(--sky) !important;
+    outline-offset: 2px;
+  }
+  .form-input:focus-visible, .form-select:focus-visible, .form-textarea:focus-visible,
+  textarea:focus-visible, .search-input:focus-visible, .field-group input:focus-visible,
+  .field-group select:focus-visible { outline-offset: 0; }
+
+  .sr-only {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: 12px; top: -60px; z-index: 500;
+    background: var(--bark); color: #fff; padding: 10px 16px; border-radius: 10px;
+    text-decoration: none; font-weight: 500;
+  }
+  .skip-link:focus { top: calc(10px + env(safe-area-inset-top)); }
+
+  /* Handlingsknapper skal alltid være synlige (ikke bare ved hover — fungerer ikke på touch) */
+  .entry-actions { opacity: 1; flex-wrap: wrap; }
+
+  /* Mediefliser er knapper for tastaturtilgang */
+  button.entry-media-item { padding: 0; width: 100%; display: block; font: inherit; }
+
+  /* Safe area (hakk / Dynamic Island / gestlinje) */
+  header {
+    padding-top: env(safe-area-inset-top);
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  main { padding-bottom: env(safe-area-inset-bottom); }
+  #toast {
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    white-space: normal; text-align: center;
+    max-width: calc(100vw - 32px); width: max-content;
+  }
+  #lightbox-close {
+    top: calc(14px + env(safe-area-inset-top));
+    right: calc(14px + env(safe-area-inset-right));
+    width: 44px; height: 44px;
+  }
+
+  /* Redigering: medier */
+  .edit-section-label { display:block; font-size: 13px; font-weight: 500; color: var(--umber); margin: 14px 0 6px; }
+  .edit-media-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .edit-media-grid:empty { display: none; }
+  .media-thumb .new-badge {
+    position: absolute; left: 4px; bottom: 4px;
+    background: var(--sage); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 2px 6px; border-radius: 6px;
+  }
+  .media-thumb .missing {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--umber); background: var(--warm); text-align: center; padding: 4px;
+  }
+  .media-thumb .remove-media { width: 32px; height: 32px; font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  /* ── MOBIL ── */
+  @media (max-width: 640px) {
+    header { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+    .header-inner { height: auto; min-height: 58px; padding: 6px 0; gap: 8px; }
+    .brand { min-width: 0; gap: 8px; }
+    .brand > div:last-child { min-width: 0; }
+    .brand-name { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; }
+    .invite-badge { font-size: 12px; padding: 3px 7px; }
+    .brand { flex: 1 1 auto; }
+    .user-pill { display: none; }   /* navnet vises uansett på innleggene */
+    .header-actions { gap: 6px; flex-shrink: 0; }
+    .icon-btn { min-height: 44px; padding: 8px 11px; font-size: 14px; }
+
+    .nav-bar {
+      flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; gap: 4px; margin-top: 10px;
+      padding: 2px max(12px, env(safe-area-inset-left)) 6px;
+      scroll-snap-type: x proximity;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-tab { flex: 0 0 auto; min-height: 44px; font-size: 15px; padding: 8px 14px; white-space: nowrap; scroll-snap-align: start; }
+
+    main { margin-top: 10px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+    .composer-card, .scanner-hero, .pdf-panel { padding: 16px; border-radius: 16px; }
+    .entry-card, .recipe-card { padding: 16px; border-radius: 16px; }
+    .auth-card { padding: 28px 20px; border-radius: 20px; }
+    #auth-screen { padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); }
+
+    /* 16px i skjemafelt hindrer at iPhone zoomer inn ved fokus */
+    .form-input, .form-select, .form-textarea, .search-input, textarea, select,
+    .field-group input, .field-group select, .meta-chip input[type="datetime-local"],
+    input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"] {
+      font-size: 16px !important;
+    }
+    .form-input, .form-select, .search-input, .field-group input, .field-group select { min-height: 46px; }
+
+    /* Trykkflater min. 44 × 44 px */
+    .tag-pill, .filter-pill, .attach-btn, .entry-action-btn, .btn-cancel, .save-btn,
+    .secondary-btn, .scan-btn, .auth-tab, .primary-btn { min-height: 44px; font-size: 15px; }
+    .tag-pill, .filter-pill { padding: 8px 14px; }
+    .link-btn { font-size: 14px; min-height: 44px; }
+    .meta-chip { min-height: 44px; font-size: 14px; }
+    .meta-chip .chip-clear { min-width: 36px; min-height: 36px; font-size: 16px; }
+
+    .composer-footer .attach-btns { width: 100%; }
+    .composer-footer .attach-btn { flex: 1; justify-content: center; }
+    .composer-footer .save-btn { width: 100%; justify-content: center; }
+    textarea#entry-text { min-height: 140px; }
+
+    .entry-header { flex-wrap: wrap; }
+    .entry-actions { width: 100%; gap: 6px; }
+    .entry-action-btn { flex: 1; text-align: center; }
+    .entry-author { font-size: 15px; }
+    .entry-date { font-size: 13.5px; display: inline-block; }
+    .entry-tag { font-size: 13px; padding: 3px 10px; }
+    .entry-body { font-size: 16.5px; }
+    .entry-media-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .entry-footer, .entry-location, .edited-badge { font-size: 13.5px; }
+    .edited-badge { min-height: 36px; }
+    .entry-count { font-size: 14px; }
+    .filter-bar { gap: 8px; }
+    .filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; padding-bottom: 2px; }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .filter-pill { flex: 0 0 auto; white-space: nowrap; }
+
+    .recipe-ing-list { font-size: 15.5px; }
+    .recipe-step-list { font-size: 16px; }
+    .recipe-badge { font-size: 13px; }
+    .recipe-section-label { font-size: 13px; }
+    .scanner-actions > * { flex: 1 1 100%; justify-content: center; width: 100% !important; }
+
+    /* Modaler som «bunnark» med plass til gestlinjen */
+    .modal-backdrop { align-items: flex-end; padding: 0; }
+    .modal-box {
+      border-radius: 20px 20px 0 0; max-width: 100%;
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+      padding: 20px max(16px, env(safe-area-inset-left)) 0;
+      border-bottom: none;
+    }
+    .modal-footer {
+      position: sticky; bottom: 0; background: #fffdf9;
+      margin: 18px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--parchment);
+    }
+    .modal-footer > button { flex: 1; justify-content: center; }
+    .media-thumb { width: calc((100% - 20px) / 3); height: auto; aspect-ratio: 1; }
+    .edit-section-label, .field-group label, .form-label { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
+<a href="#main-content" class="skip-link">Hopp til innhold</a>
 
 <!-- ── AUTH / FAMILY SETUP SCREEN ── -->
 <div id="auth-screen">
   <div class="auth-card">
     <div class="auth-header">
-      <div class="auth-emblem">📖</div>
+      <div class="auth-emblem" aria-hidden="true">📖</div>
       <h1>PluriDiary</h1>
       <p class="subtitle">Familiens felles dagbok, oppskriftsbok og arkiv — trygt lagret i skyen.</p>
     </div>
 
     <div id="auth-form-container">
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Logg inn</button>
-        <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Ny konto</button>
+      <div class="auth-tabs" role="group" aria-label="Velg innlogging eller ny konto">
+        <button type="button" class="auth-tab active" id="tab-login" aria-pressed="true" onclick="switchAuthMode('login')">Logg inn</button>
+        <button type="button" class="auth-tab" id="tab-register" aria-pressed="false" onclick="switchAuthMode('register')">Ny konto</button>
       </div>
 
       <form id="auth-form" onsubmit="handleAuthSubmit(event)">
         <div class="form-group" id="name-group" style="display:none;">
           <label class="form-label" for="auth-name">Ditt fornavn (vises på innlegg)</label>
-          <input class="form-input" type="text" id="auth-name" placeholder="F.eks. Erik eller Mia">
+          <input class="form-input" type="text" id="auth-name" placeholder="F.eks. Erik eller Mia" autocomplete="given-name">
         </div>
 
         <div class="form-group">
@@ -800,7 +964,7 @@
 
       <div class="form-group">
         <label class="form-label" for="join-code">6-sifret familiekode</label>
-        <input class="form-input" type="text" id="join-code" maxlength="6" placeholder="F.eks. A1B2C3" style="text-transform:uppercase; font-family:monospace; letter-spacing:2px;">
+        <input class="form-input" type="text" id="join-code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="F.eks. A1B2C3" style="text-transform:uppercase; font-family:monospace; letter-spacing:2px;">
       </div>
       <button type="button" class="secondary-btn" onclick="joinFamily()">Bli med med familiekode</button>
 
@@ -809,7 +973,7 @@
       </div>
     </div>
 
-    <div class="auth-msg" id="auth-msg"></div>
+    <div class="auth-msg" id="auth-msg" role="alert" aria-live="assertive"></div>
   </div>
 </div>
 
@@ -818,39 +982,39 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-icon">📖</div>
+        <div class="brand-icon" aria-hidden="true">📖</div>
         <div>
           <div class="brand-name" id="header-family-name">PluriDiary</div>
           <div class="brand-sub">
             <span>Familiekode:</span>
-            <span class="invite-badge" id="header-invite-code" title="Klikk for å kopiere kode til Mia" onclick="copyInviteCode()">—</span>
+            <button type="button" class="invite-badge" id="header-invite-code" title="Trykk for å kopiere familiekoden" aria-label="Kopier familiekode" onclick="copyInviteCode()">—</button>
           </div>
         </div>
       </div>
       <div class="header-actions">
-        <div class="user-pill">
-          <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-pill" aria-label="Innlogget bruker">
+          <div class="user-avatar" id="user-avatar" aria-hidden="true">?</div>
           <span id="user-name">Laster...</span>
         </div>
-        <button class="icon-btn" onclick="toggleImportCard()" title="Importer backup og verktøy">📥 Import</button>
-        <button class="icon-btn" onclick="signOut()" title="Logg ut">Logg ut</button>
+        <button type="button" class="icon-btn" onclick="toggleImportCard()" title="Importer backup og verktøy" aria-controls="import-card"><span aria-hidden="true">📥</span> Import</button>
+        <button type="button" class="icon-btn" onclick="signOut()">Logg ut</button>
       </div>
     </div>
   </header>
 
-  <div class="nav-bar">
-    <button class="nav-tab active" data-tab="diary" onclick="switchTab('diary')">✍️ Skriv</button>
-    <button class="nav-tab" data-tab="entries" onclick="switchTab('entries')">📚 Innlegg</button>
-    <button class="nav-tab" data-tab="recipes" onclick="switchTab('recipes')">🍲 Oppskrifter</button>
-    <button class="nav-tab" data-tab="pdf" onclick="switchTab('pdf')">🖨️ Lag PDF-bok</button>
-  </div>
+  <nav class="nav-bar" aria-label="Hovedmeny">
+    <button type="button" class="nav-tab active" aria-current="page" data-tab="diary" onclick="switchTab('diary')">✍️ Skriv</button>
+    <button type="button" class="nav-tab" data-tab="entries" onclick="switchTab('entries')">📚 Innlegg</button>
+    <button type="button" class="nav-tab" data-tab="recipes" onclick="switchTab('recipes')">🍲 Oppskrifter</button>
+    <button type="button" class="nav-tab" data-tab="pdf" onclick="switchTab('pdf')">🖨️ Lag PDF-bok</button>
+  </nav>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- ── SAFE GOOGLE DRIVE JSON IMPORT & LOCATION REPAIR CARD ── -->
     <div class="import-card" id="import-card" style="display:none;">
       <div class="import-header">
         <div class="import-title">📥 Importer sikkerhetskopi & stedsverktøy</div>
-        <button class="entry-action-btn" onclick="toggleImportCard()">✕ Lukk</button>
+        <button type="button" class="entry-action-btn" onclick="toggleImportCard()" aria-label="Lukk import">✕ Lukk</button>
       </div>
       <p class="import-desc">
         Velg filen <strong>dagbok-entries.json</strong> for å importere minner fra Google Drive. Hvis enkelte innlegg bare viser koordinater, kan du bruke knappen til høyre for å gjøre dem om til ekte stedsnavn.
@@ -860,7 +1024,7 @@
         Erstatt tidligere importerte innlegg slik at vi unngår duplikater
       </label>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <input type="file" id="json-import-input" accept=".json,application/json" style="font-size:13px;">
+        <input type="file" id="json-import-input" accept=".json,application/json" style="font-size:13px;" aria-label="Velg sikkerhetskopi (JSON-fil)">
         <button class="save-btn" id="start-import-btn" onclick="runJsonImport()">Start import</button>
         <button class="secondary-btn" id="fix-locations-btn" onclick="resolveCoordinateLocations()" style="width:auto; padding:9px 14px; font-size:13px;">
           📍 Gjør om koordinater til stedsnavn
@@ -876,35 +1040,36 @@
     <div id="tab-diary">
       <div class="composer-card">
         <div class="composer-top">
-          <span class="composer-label">Nytt dagbokinnlegg</span>
-          <div class="tag-pills">
-            <button class="tag-pill selected" data-tag="Felles" onclick="selectTag('Felles')">🏡 Felles</button>
-            <button class="tag-pill" data-tag="Liv" onclick="selectTag('Liv')">🌿 Liv</button>
-            <button class="tag-pill" data-tag="Lara" onclick="selectTag('Lara')">🌸 Lara</button>
+          <h2 class="composer-label" id="composer-heading">Nytt dagbokinnlegg</h2>
+          <div class="tag-pills" role="group" aria-label="Kapittel for innlegget">
+            <button type="button" class="tag-pill selected" aria-pressed="true" data-tag="Felles" onclick="selectTag('Felles')">🏡 Felles</button>
+            <button type="button" class="tag-pill" aria-pressed="false" data-tag="Liv" onclick="selectTag('Liv')">🌿 Liv</button>
+            <button type="button" class="tag-pill" aria-pressed="false" data-tag="Lara" onclick="selectTag('Lara')">🌸 Lara</button>
           </div>
         </div>
 
+        <label for="entry-text" class="sr-only">Tekst i innlegget</label>
         <textarea id="entry-text" placeholder="Hva har skjedd i dag? Et øyeblikk, et sitat, en milepæl…" oninput="saveDraft()"></textarea>
 
-        <div class="media-preview-grid" id="media-preview-grid"></div>
+        <div class="media-preview-grid" id="media-preview-grid" aria-label="Valgte bilder og videoer"></div>
 
         <div class="meta-strip">
           <div class="meta-chip">
-            📅 <input type="datetime-local" id="entry-datetime" title="Dato og klokkeslett for innlegget">
+            <span aria-hidden="true">📅</span> <input type="datetime-local" id="entry-datetime" aria-label="Dato og klokkeslett for innlegget">
           </div>
           <div class="meta-chip" id="location-chip" style="display:none">
-            📍 <span id="location-label"></span>
-            <button class="chip-clear" onclick="clearLocation()" title="Fjern sted">✕</button>
+            <span aria-hidden="true">📍</span> <span id="location-label"></span>
+            <button type="button" class="chip-clear" onclick="clearLocation()" aria-label="Fjern sted">✕</button>
           </div>
         </div>
 
         <div class="composer-footer">
           <div class="attach-btns">
-            <button class="attach-btn" onclick="document.getElementById('file-input').click()">🖼️ Bilde / Video</button>
-            <input type="file" id="file-input" accept="image/*,video/*" multiple style="display:none" onchange="handleFiles(this.files)">
-            <button class="attach-btn" id="loc-btn" onclick="fetchLocation()">📍 Legg til sted</button>
+            <button type="button" class="attach-btn" onclick="document.getElementById('file-input').click()"><span aria-hidden="true">🖼️</span> Bilde / video</button>
+            <input type="file" id="file-input" accept="image/*,video/*" multiple hidden onchange="handleFiles(this.files)">
+            <button type="button" class="attach-btn" id="loc-btn" onclick="fetchLocation()" aria-live="polite">📍 Legg til sted</button>
           </div>
-          <button class="save-btn" id="save-btn" onclick="saveEntry()">Lagre innlegg</button>
+          <button type="button" class="save-btn" id="save-btn" onclick="saveEntry()">Lagre innlegg</button>
         </div>
       </div>
 
@@ -914,25 +1079,25 @@
     <!-- ── TAB: ENTRIES ── -->
     <div id="tab-entries" style="display:none">
       <div class="search-wrap">
-        <input type="search" class="search-input" id="search-input" placeholder="🔍 Søk i minner, steder eller forfatter..." oninput="renderEntries()">
+        <input type="search" class="search-input" id="search-input" aria-label="Søk i innlegg" enterkeyhint="search" placeholder="🔍 Søk i minner, steder eller forfatter…" oninput="renderEntries()">
       </div>
       <div class="filter-bar">
-        <div class="filter-pills">
-          <button class="filter-pill active" data-filter="Alle" onclick="setFilter('Alle')">Alle</button>
-          <button class="filter-pill" data-filter="Felles" onclick="setFilter('Felles')">🏡 Felles</button>
-          <button class="filter-pill" data-filter="Liv" onclick="setFilter('Liv')">🌿 Liv</button>
-          <button class="filter-pill" data-filter="Lara" onclick="setFilter('Lara')">🌸 Lara</button>
+        <div class="filter-pills" role="group" aria-label="Filtrer på kapittel">
+          <button type="button" class="filter-pill active" aria-pressed="true" data-filter="Alle" onclick="setFilter('Alle')">Alle</button>
+          <button type="button" class="filter-pill" aria-pressed="false" data-filter="Felles" onclick="setFilter('Felles')">🏡 Felles</button>
+          <button type="button" class="filter-pill" aria-pressed="false" data-filter="Liv" onclick="setFilter('Liv')">🌿 Liv</button>
+          <button type="button" class="filter-pill" aria-pressed="false" data-filter="Lara" onclick="setFilter('Lara')">🌸 Lara</button>
         </div>
-        <span class="entry-count" id="entry-count"></span>
+        <span class="entry-count" id="entry-count" aria-live="polite"></span>
       </div>
-      <div class="entries-list" id="entries-list"></div>
+      <div class="entries-list" id="entries-list" role="feed" aria-label="Dagbokinnlegg"></div>
     </div>
 
     <!-- ── TAB: RECIPES & GEMINI SCANNER ── -->
     <div id="tab-recipes" style="display:none">
       <div class="scanner-hero">
         <div class="scanner-hero-top">
-          <div class="scanner-title">📸 Skann oppskrift med Gemini</div>
+          <h2 class="scanner-title">📸 Skann oppskrift med Gemini</h2>
         </div>
         <p class="scanner-sub">
           Ta bilde av en oppskrift i en kokebok, et blad, et skjermbilde eller en håndskrevet lapp — Gemini leser ut ingredienser og fremgangsmåte automatisk.
@@ -941,7 +1106,7 @@
           <button class="scan-btn" id="scan-recipe-btn" onclick="document.getElementById('recipe-scan-input').click()">
             📷 Skann bilde av oppskrift
           </button>
-          <input type="file" id="recipe-scan-input" accept="image/*" style="display:none" onchange="handleRecipeScanFile(this.files[0])">
+          <input type="file" id="recipe-scan-input" accept="image/*" hidden onchange="handleRecipeScanFile(this.files[0])">
           <button class="secondary-btn" onclick="openBlankRecipeEditor()" style="width:auto; padding:11px 16px;">
             ✍️ Skriv inn manuelt
           </button>
@@ -951,7 +1116,7 @@
         <div class="recipe-editor" id="recipe-editor">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <strong style="font-family:'Lora',serif; font-size:16px;" id="recipe-editor-heading">Kontroller og lagre oppskrift</strong>
-            <button class="entry-action-btn" onclick="closeRecipeEditor()">✕ Avbryt</button>
+            <button type="button" class="entry-action-btn" onclick="closeRecipeEditor()">✕ Avbryt</button>
           </div>
 
           <div id="recipe-scan-preview-wrap" style="display:none; margin-bottom:14px;">
@@ -960,11 +1125,11 @@
 
           <div class="recipe-grid-2">
             <div class="form-group">
-              <label class="form-label">Navn på oppskrift *</label>
+              <label class="form-label" for="rec-title">Navn på oppskrift *</label>
               <input class="form-input" type="text" id="rec-title" placeholder="F.eks. Verdens beste kanelsnurrer">
             </div>
             <div class="form-group">
-              <label class="form-label">Kategori</label>
+              <label class="form-label" for="rec-category">Kategori</label>
               <select class="form-select" id="rec-category">
                 <option value="Middag">Middag</option>
                 <option value="Bakst">Bakst</option>
@@ -975,35 +1140,35 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Tidsbruk</label>
+              <label class="form-label" for="rec-prep-time">Tidsbruk</label>
               <input class="form-input" type="text" id="rec-prep-time" placeholder="F.eks. 40 min">
             </div>
             <div class="form-group">
-              <label class="form-label">Porsjoner / Mengde</label>
+              <label class="form-label" for="rec-servings">Porsjoner / Mengde</label>
               <input class="form-input" type="text" id="rec-servings" placeholder="F.eks. 4 porsjoner">
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Kilde (valgfritt)</label>
+            <label class="form-label" for="rec-source">Kilde (valgfritt)</label>
             <input class="form-input" type="text" id="rec-source" placeholder="F.eks. Bestemors kokebok, NRK Mat, Trines Matblogg">
           </div>
 
           <div class="form-group">
-            <label class="form-label">Ingredienser (én per linje)</label>
+            <label class="form-label" for="rec-ingredients">Ingredienser (én per linje)</label>
             <textarea class="form-textarea" id="rec-ingredients" rows="6" placeholder="200 g smør
 3 dl melk
 500 g hvetemel"></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Fremgangsmåte (ett steg per linje)</label>
+            <label class="form-label" for="rec-steps">Fremgangsmåte (ett steg per linje)</label>
             <textarea class="form-textarea" id="rec-steps" rows="6" placeholder="Smelt smøret og lunk melken.
 Elt deigen smidig i 10 minutter."></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Egne notater / tips</label>
+            <label class="form-label" for="rec-notes">Egne notater / tips</label>
             <input class="form-input" type="text" id="rec-notes" placeholder="F.eks. Stekes midt i ovnen på 220 grader i 10–12 min">
           </div>
 
@@ -1015,10 +1180,10 @@ Elt deigen smidig i 10 minutter."></textarea>
 
       <!-- Søk og filter for lagrede oppskrifter -->
       <div class="search-wrap">
-        <input type="search" class="search-input" id="recipe-search-input" placeholder="🔍 Søk på rett, ingrediens eller kilde..." oninput="renderRecipes()">
+        <input type="search" class="search-input" id="recipe-search-input" aria-label="Søk i oppskrifter" enterkeyhint="search" placeholder="🔍 Søk på rett, ingrediens eller kilde…" oninput="renderRecipes()">
       </div>
       <div class="filter-bar">
-        <div class="filter-pills" id="recipe-filter-pills">
+        <div class="filter-pills" id="recipe-filter-pills" role="group" aria-label="Filtrer oppskrifter">
           <button class="filter-pill active" data-rfilter="Alle" onclick="setRecipeFilter('Alle')">Alle</button>
           <button class="filter-pill" data-rfilter="Favoritter" onclick="setRecipeFilter('Favoritter')">❤️ Favoritter</button>
           <button class="filter-pill" data-rfilter="Middag" onclick="setRecipeFilter('Middag')">Middag</button>
@@ -1026,7 +1191,7 @@ Elt deigen smidig i 10 minutter."></textarea>
           <button class="filter-pill" data-rfilter="Dessert" onclick="setRecipeFilter('Dessert')">Dessert</button>
           <button class="filter-pill" data-rfilter="Frokost & Lunsj" onclick="setRecipeFilter('Frokost & Lunsj')">Frokost & Lunsj</button>
         </div>
-        <span class="entry-count" id="recipe-count"></span>
+        <span class="entry-count" id="recipe-count" aria-live="polite"></span>
       </div>
 
       <div class="entries-list" id="recipes-list"></div>
@@ -1039,15 +1204,15 @@ Elt deigen smidig i 10 minutter."></textarea>
         <p>Velg tidsperiode og kapittel — vi setter sammen innlegg og bilder til en pen PDF klar til utskrift eller arkivering.</p>
         <div class="pdf-grid">
           <div class="field-group">
-            <label>Fra dato</label>
+            <label for="pdf-from">Fra dato</label>
             <input type="date" id="pdf-from">
           </div>
           <div class="field-group">
-            <label>Til dato</label>
+            <label for="pdf-to">Til dato</label>
             <input type="date" id="pdf-to">
           </div>
           <div class="field-group">
-            <label>Kapittel / Tagg</label>
+            <label for="pdf-tag">Kapittel / Tagg</label>
             <select id="pdf-tag">
               <option value="Alle">Alle innlegg</option>
               <option value="Felles">Felles</option>
@@ -1056,7 +1221,7 @@ Elt deigen smidig i 10 minutter."></textarea>
             </select>
           </div>
           <div class="field-group">
-            <label>Boktittel</label>
+            <label for="pdf-title">Boktittel</label>
             <input type="text" id="pdf-title" value="Familiedagboken">
           </div>
         </div>
@@ -1069,47 +1234,57 @@ Elt deigen smidig i 10 minutter."></textarea>
 </div>
 
 <!-- ── EDIT MODAL ── -->
-<div class="modal-backdrop" id="edit-modal">
-  <div class="modal-box">
-    <div class="modal-title">✏️ Rediger innlegg</div>
+<div class="modal-backdrop" id="edit-modal" onclick="if(event.target===this) closeModal('edit-modal')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <h2 class="modal-title" id="edit-modal-title">✏️ Rediger innlegg</h2>
     <div style="margin-bottom:12px;">
-      <div class="tag-pills" id="edit-tag-pills">
-        <button class="tag-pill" data-tag="Felles" onclick="selectEditTag('Felles')">🏡 Felles</button>
-        <button class="tag-pill" data-tag="Liv" onclick="selectEditTag('Liv')">🌿 Liv</button>
-        <button class="tag-pill" data-tag="Lara" onclick="selectEditTag('Lara')">🌸 Lara</button>
+      <div class="tag-pills" id="edit-tag-pills" role="group" aria-label="Kapittel for innlegget">
+        <button type="button" class="tag-pill" aria-pressed="false" data-tag="Felles" onclick="selectEditTag('Felles')">🏡 Felles</button>
+        <button type="button" class="tag-pill" aria-pressed="false" data-tag="Liv" onclick="selectEditTag('Liv')">🌿 Liv</button>
+        <button type="button" class="tag-pill" aria-pressed="false" data-tag="Lara" onclick="selectEditTag('Lara')">🌸 Lara</button>
       </div>
     </div>
     <div style="margin-bottom:12px;">
       <div class="meta-chip">
-        📅 <input type="datetime-local" id="edit-datetime">
+        <span aria-hidden="true">📅</span> <input type="datetime-local" id="edit-datetime" aria-label="Dato og klokkeslett">
       </div>
     </div>
+    <label for="edit-text" class="edit-section-label" style="margin-top:0;">Tekst</label>
     <textarea id="edit-text" style="width:100%;min-height:130px;border:1.5px solid var(--parchment);border-radius:12px;padding:12px 14px;font-family:'Lora',serif;font-size:15px;line-height:1.7;color:var(--bark);background:var(--cream);outline:none;resize:vertical;"></textarea>
+
+    <span class="edit-section-label" id="edit-media-label">Bilder og video</span>
+    <div class="edit-media-grid" id="edit-media-grid" role="list" aria-labelledby="edit-media-label"></div>
+    <button type="button" class="attach-btn" onclick="document.getElementById('edit-file-input').click()">
+      <span aria-hidden="true">🖼️</span> Legg til bilde / video
+    </button>
+    <input type="file" id="edit-file-input" accept="image/*,video/*" multiple hidden onchange="handleEditFiles(this.files)">
+    <p class="sr-only" id="edit-media-status" aria-live="polite"></p>
+
     <div class="modal-footer">
-      <button class="btn-cancel" onclick="closeModal('edit-modal')">Avbryt</button>
-      <button class="save-btn" id="save-edit-btn" onclick="saveEdit()">Lagre endringer</button>
+      <button type="button" class="btn-cancel" onclick="closeModal('edit-modal')">Avbryt</button>
+      <button type="button" class="save-btn" id="save-edit-btn" onclick="saveEdit()">Lagre endringer</button>
     </div>
   </div>
 </div>
 
 <!-- ── HISTORY MODAL ── -->
-<div class="modal-backdrop" id="history-modal">
-  <div class="modal-box">
-    <div class="modal-title">🕒 Redigeringshistorikk</div>
+<div class="modal-backdrop" id="history-modal" onclick="if(event.target===this) closeModal('history-modal')">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <h2 class="modal-title" id="history-modal-title">🕒 Redigeringshistorikk</h2>
     <div id="history-list"></div>
     <div class="modal-footer">
-      <button class="btn-cancel" onclick="closeModal('history-modal')">Lukk</button>
+      <button type="button" class="btn-cancel" onclick="closeModal('history-modal')">Lukk</button>
     </div>
   </div>
 </div>
 
 <!-- ── LIGHTBOX ── -->
-<div id="lightbox" onclick="closeLightbox()">
-  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+<div id="lightbox" onclick="closeLightbox()" role="dialog" aria-modal="true" aria-label="Forstørret bilde">
+  <button type="button" id="lightbox-close" onclick="closeLightbox()" aria-label="Lukk">✕</button>
   <div id="lightbox-content" onclick="event.stopPropagation()"></div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ============================================================================
@@ -1141,6 +1316,10 @@ let editingRecipeId = null;
 let currentLocation = null;
 let editingId = null;
 let editTag = 'Felles';
+let editKeptMedia = [];      // eksisterende medier som beholdes ved redigering
+let editRemovedPaths = [];   // lagringsstier som skal slettes når redigeringen lagres
+let editNewMedia = [];       // nye filer valgt i redigeringsvinduet
+let lastFocusedBeforeModal = null;
 let authMode = 'login';
 let realtimeChannel = null;
 
@@ -1172,6 +1351,8 @@ function switchAuthMode(mode) {
   authMode = mode;
   document.getElementById('tab-login').classList.toggle('active', mode === 'login');
   document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+  document.getElementById('tab-login').setAttribute('aria-pressed', String(mode === 'login'));
+  document.getElementById('tab-register').setAttribute('aria-pressed', String(mode === 'register'));
   document.getElementById('name-group').style.display = mode === 'register' ? 'block' : 'none';
   document.getElementById('forgot-btn').style.display = mode === 'login' ? 'inline' : 'none';
   document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Logg inn' : 'Opprett konto';
@@ -1682,6 +1863,7 @@ function setRecipeFilter(f) {
   activeRecipeFilter = f;
   document.querySelectorAll('#recipe-filter-pills .filter-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.rfilter === f);
+    p.setAttribute('aria-pressed', String(p.dataset.rfilter === f));
   });
   renderRecipes();
 }
@@ -2062,37 +2244,73 @@ function selectTag(tag) {
   selectedTag = tag;
   document.querySelectorAll('#tab-diary .tag-pill').forEach(p => {
     p.classList.toggle('selected', p.dataset.tag === tag);
+    p.setAttribute('aria-pressed', String(p.dataset.tag === tag));
   });
 }
 
-async function handleFiles(files) {
-  for (const file of Array.from(files)) {
-    if (file.type.startsWith('image/')) {
+// Gjør valgte filer om til medieobjekter (bilder komprimeres, video sjekkes for størrelse)
+async function filesToMediaItems(files) {
+  const items = [];
+  for (const file of Array.from(files || [])) {
+    if (file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name)) {
       const compressedBlob = await compressImageToBlob(file, 1400, 0.84);
-      const previewUrl = URL.createObjectURL(compressedBlob);
-      pendingMedia.push({
-        file: compressedBlob,
-        previewUrl,
-        type: 'image/jpeg',
-        name: file.name.replace(/\.[^.]+$/, '.jpg')
-      });
-      renderMediaPreviews();
+      if (compressedBlob) {
+        items.push({
+          file: compressedBlob,
+          previewUrl: URL.createObjectURL(compressedBlob),
+          type: 'image/jpeg',
+          name: file.name.replace(/\.[^.]+$/, '') + '.jpg'
+        });
+      } else {
+        // Nettleseren klarte ikke å lese bildet (f.eks. HEIC på enkelte Android-telefoner) — last opp originalen
+        items.push({
+          file,
+          previewUrl: URL.createObjectURL(file),
+          type: file.type || 'image/heic',
+          name: file.name
+        });
+      }
     } else if (file.type.startsWith('video/')) {
       if (file.size > MAX_VIDEO_BYTES) {
         toast('Videoen er over 45 MB — velg et kortere klipp.');
         continue;
       }
-      const previewUrl = URL.createObjectURL(file);
-      pendingMedia.push({
+      items.push({
         file,
-        previewUrl,
+        previewUrl: URL.createObjectURL(file),
         type: file.type,
         name: file.name
       });
-      renderMediaPreviews();
     }
   }
+  return items;
+}
+
+async function handleFiles(files) {
+  const items = await filesToMediaItems(files);
+  pendingMedia.push(...items);
+  renderMediaPreviews();
   document.getElementById('file-input').value = '';
+}
+
+// Laster opp en liste med medieobjekter til Supabase Storage og returnerer metadata for databasen
+async function uploadMediaItems(items) {
+  const uploaded = [];
+  for (let i = 0; i < items.length; i++) {
+    const m = items[i];
+    const ext = guessExtension(m.type, m.name);
+    const storagePath = `${currentFamily.id}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const { error: upErr } = await sb.storage
+      .from(STORAGE_BUCKET)
+      .upload(storagePath, m.file, { contentType: m.type });
+    if (upErr) {
+      // Rydd opp i filer som allerede ble lastet opp i denne runden
+      if (uploaded.length) await sb.storage.from(STORAGE_BUCKET).remove(uploaded.map(u => u.path));
+      throw upErr;
+    }
+    uploaded.push({ path: storagePath, type: m.type, name: m.name });
+  }
+  return uploaded;
 }
 
 function compressImageToBlob(file, maxDim, quality) {
@@ -2110,8 +2328,9 @@ function compressImageToBlob(file, maxDim, quality) {
       canvas.height = height;
       canvas.getContext('2d').drawImage(img, 0, 0, width, height);
       URL.revokeObjectURL(url);
-      canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+      canvas.toBlob(blob => resolve(blob || null), 'image/jpeg', quality);
     };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
     img.src = url;
   });
 }
@@ -2121,9 +2340,9 @@ function renderMediaPreviews() {
   grid.innerHTML = pendingMedia.map((m, i) => `
     <div class="media-thumb">
       ${m.type.startsWith('video/')
-        ? `<video src="${m.previewUrl}" muted></video>`
-        : `<img src="${m.previewUrl}" alt="">`}
-      <button class="remove-media" onclick="removeMedia(${i})">✕</button>
+        ? `<video src="${m.previewUrl}" muted playsinline aria-label="Video ${i + 1}"></video>`
+        : `<img src="${m.previewUrl}" alt="Valgt bilde ${i + 1}">`}
+      <button type="button" class="remove-media" onclick="removeMedia(${i})" aria-label="Fjern ${m.type.startsWith('video/') ? 'video' : 'bilde'} ${i + 1}">✕</button>
     </div>
   `).join('');
 }
@@ -2182,23 +2401,8 @@ async function saveEntry() {
   btn.innerHTML = '<span class="spinner"></span> Lagrer…';
 
   try {
-    const uploadedMedia = [];
-    for (let i = 0; i < pendingMedia.length; i++) {
-      const m = pendingMedia[i];
-      const ext = guessExtension(m.type, m.name);
-      const storagePath = `${currentFamily.id}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const { error: upErr } = await sb.storage
-        .from(STORAGE_BUCKET)
-        .upload(storagePath, m.file, { contentType: m.type });
-
-      if (upErr) throw upErr;
-      uploadedMedia.push({
-        path: storagePath,
-        type: m.type,
-        name: m.name
-      });
-      URL.revokeObjectURL(m.previewUrl);
-    }
+    const uploadedMedia = await uploadMediaItems(pendingMedia);
+    pendingMedia.forEach(m => URL.revokeObjectURL(m.previewUrl));
 
     const dtVal = document.getElementById('entry-datetime').value;
     const entryDate = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
@@ -2244,6 +2448,8 @@ function switchTab(tab) {
   });
   document.querySelectorAll('.nav-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tab);
+    if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
   if (tab === 'entries') renderEntries();
   if (tab === 'recipes') renderRecipes();
@@ -2253,6 +2459,7 @@ function setFilter(f) {
   activeFilter = f;
   document.querySelectorAll('#tab-entries .filter-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.filter === f);
+    p.setAttribute('aria-pressed', String(p.dataset.filter === f));
   });
   renderEntries();
 }
@@ -2307,12 +2514,14 @@ function entryCardHTML(e) {
                : 'author-other';
 
   const dateStr = formatDate(e.entry_date);
+  const dateShort = formatDate(e.entry_date);
   const mediaHTML = (e.media && e.media.length)
-    ? `<div class="entry-media-grid">${e.media.map(m => {
+    ? `<div class="entry-media-grid">${e.media.map((m, i) => {
         if (!m.url) return '';
+        const n = i + 1;
         return m.type?.startsWith('video/')
-          ? `<div class="entry-media-item" onclick="openLightbox('${m.url}','video')"><video src="${m.url}" muted></video></div>`
-          : `<div class="entry-media-item" onclick="openLightbox('${m.url}','image')"><img src="${m.url}" loading="lazy" alt=""></div>`;
+          ? `<button type="button" class="entry-media-item" onclick="openLightbox('${m.url}','video')" aria-label="Spill av video ${n} fra ${escHTML(dateShort)}"><video src="${m.url}" muted playsinline preload="metadata" aria-hidden="true"></video></button>`
+          : `<button type="button" class="entry-media-item" onclick="openLightbox('${m.url}','image')" aria-label="Vis bilde ${n} fra ${escHTML(dateShort)} i full størrelse"><img src="${m.url}" loading="lazy" alt=""></button>`;
       }).join('')}</div>`
     : '';
 
@@ -2328,14 +2537,14 @@ function entryCardHTML(e) {
 
   const history = Array.isArray(e.edit_history) ? e.edit_history : [];
   const editedHTML = history.length
-    ? `<button class="edited-badge" onclick="showHistory('${e.id}')">✏️ Redigert ${history.length} ${history.length === 1 ? 'gang' : 'ganger'}</button>`
+    ? `<button type="button" class="edited-badge" onclick="showHistory('${e.id}')">✏️ Redigert ${history.length} ${history.length === 1 ? 'gang' : 'ganger'}</button>`
     : '';
 
   return `
-    <div class="entry-card">
+    <article class="entry-card" aria-label="Innlegg av ${escHTML(authorName)}, ${escHTML(dateStr)}">
       <div class="entry-header">
         <div class="entry-meta-left">
-          <div class="entry-author-dot ${aClass}">${escHTML(authorName[0].toUpperCase())}</div>
+          <div class="entry-author-dot ${aClass}" aria-hidden="true">${escHTML(authorName[0].toUpperCase())}</div>
           <div>
             <span class="entry-author">${escHTML(authorName)}</span>
             <span class="entry-date"> · ${dateStr}</span>
@@ -2343,8 +2552,9 @@ function entryCardHTML(e) {
           <span class="entry-tag tag-${escHTML(e.tag)}">${escHTML(e.tag)}</span>
         </div>
         <div class="entry-actions">
-          <button class="entry-action-btn" onclick="openEdit('${e.id}')">Rediger</button>
-          <button class="entry-action-btn del" onclick="deleteEntry('${e.id}')">Slett</button>
+          <button type="button" class="entry-action-btn" onclick="openEdit('${e.id}', true)" aria-label="Legg til bilde i innlegget fra ${escHTML(dateStr)}"><span aria-hidden="true">🖼️</span> Bilde</button>
+          <button type="button" class="entry-action-btn" onclick="openEdit('${e.id}')" aria-label="Rediger innlegget fra ${escHTML(dateStr)}">Rediger</button>
+          <button type="button" class="entry-action-btn del" onclick="deleteEntry('${e.id}')" aria-label="Slett innlegget fra ${escHTML(dateStr)}">Slett</button>
         </div>
       </div>
       ${e.text ? `<div class="entry-body">${escHTML(e.text)}</div>` : ''}
@@ -2353,11 +2563,11 @@ function entryCardHTML(e) {
         ${locHTML}
         ${editedHTML}
       </div>
-    </div>
+    </article>
   `;
 }
 
-function openEdit(id) {
+function openEdit(id, pickMedia = false) {
   const e = entries.find(x => x.id === id);
   if (!e) return;
   editingId = id;
@@ -2367,13 +2577,77 @@ function openEdit(id) {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   document.getElementById('edit-datetime').value = d.toISOString().slice(0, 16);
   selectEditTag(e.tag);
-  document.getElementById('edit-modal').classList.add('open');
+
+  editKeptMedia = Array.isArray(e.media) ? e.media.map(m => ({ ...m })) : [];
+  editRemovedPaths = [];
+  clearEditNewMedia();
+  renderEditMedia();
+
+  openModal('edit-modal', pickMedia ? null : document.getElementById('edit-text'));
+  // Åpne filvelgeren direkte i samme trykk (kreves av iOS Safari)
+  if (pickMedia) document.getElementById('edit-file-input').click();
+}
+
+function clearEditNewMedia() {
+  editNewMedia.forEach(m => URL.revokeObjectURL(m.previewUrl));
+  editNewMedia = [];
+}
+
+async function handleEditFiles(files) {
+  const input = document.getElementById('edit-file-input');
+  const status = document.getElementById('edit-media-status');
+  if (!files || !files.length) return;
+  status.textContent = 'Klargjør bilder…';
+  const items = await filesToMediaItems(files);
+  editNewMedia.push(...items);
+  input.value = '';
+  renderEditMedia();
+  status.textContent = items.length
+    ? `${items.length} ${items.length === 1 ? 'fil lagt til' : 'filer lagt til'}. Trykk «Lagre endringer» for å lagre.`
+    : '';
+  if (items.length) toast(`${items.length} ${items.length === 1 ? 'fil' : 'filer'} klar — trykk «Lagre endringer»`);
+}
+
+function renderEditMedia() {
+  const grid = document.getElementById('edit-media-grid');
+  const thumb = (src, isVideo, label, removeCall, isNew) => `
+    <div class="media-thumb" role="listitem">
+      ${src
+        ? (isVideo
+            ? `<video src="${src}" muted playsinline preload="metadata" aria-label="${label}"></video>`
+            : `<img src="${src}" alt="${label}">`)
+        : `<div class="missing">${label}</div>`}
+      ${isNew ? '<span class="new-badge" aria-hidden="true">Ny</span>' : ''}
+      <button type="button" class="remove-media" onclick="${removeCall}" aria-label="Fjern ${label.toLowerCase()}">✕</button>
+    </div>`;
+  const kept = editKeptMedia.map((m, i) => {
+    const isVideo = m.type?.startsWith('video/');
+    return thumb(m.url, isVideo, `${isVideo ? 'Video' : 'Bilde'} ${i + 1}`, `removeEditMedia('kept', ${i})`, false);
+  });
+  const fresh = editNewMedia.map((m, i) => {
+    const isVideo = m.type?.startsWith('video/');
+    return thumb(m.previewUrl, isVideo, `Nytt ${isVideo ? 'video' : 'bilde'} ${i + 1}`, `removeEditMedia('new', ${i})`, true);
+  });
+  grid.innerHTML = kept.concat(fresh).join('');
+}
+
+function removeEditMedia(kind, idx) {
+  if (kind === 'kept') {
+    const [m] = editKeptMedia.splice(idx, 1);
+    if (m?.path) editRemovedPaths.push(m.path);
+  } else {
+    const [m] = editNewMedia.splice(idx, 1);
+    if (m) URL.revokeObjectURL(m.previewUrl);
+  }
+  renderEditMedia();
+  document.getElementById('edit-media-status').textContent = 'Fjernet. Endringen lagres når du trykker «Lagre endringer».';
 }
 
 function selectEditTag(tag) {
   editTag = tag;
   document.querySelectorAll('#edit-tag-pills .tag-pill').forEach(p => {
     p.classList.toggle('selected', p.dataset.tag === tag);
+    p.setAttribute('aria-pressed', String(p.dataset.tag === tag));
   });
 }
 
@@ -2385,35 +2659,68 @@ async function saveEdit() {
   const newDt = document.getElementById('edit-datetime').value;
   const newDate = newDt ? new Date(newDt).toISOString() : e.entry_date;
 
+  const addedCount = editNewMedia.length;
+  const removedCount = (Array.isArray(e.media) ? e.media.length : 0) - editKeptMedia.length;
+  const mediaChanged = addedCount > 0 || removedCount > 0;
+
+  if (!newText && editKeptMedia.length === 0 && addedCount === 0) {
+    toast('Innlegget kan ikke være helt tomt');
+    return;
+  }
+
   const history = Array.isArray(e.edit_history) ? [...e.edit_history] : [];
-  history.push({
+  const historyItem = {
     editedAt: new Date().toISOString(),
     editedBy: currentMember.display_name,
     previousText: e.text
-  });
+  };
+  if (mediaChanged) {
+    const parts = [];
+    if (addedCount) parts.push(`${addedCount} lagt til`);
+    if (removedCount) parts.push(`${removedCount} fjernet`);
+    historyItem.mediaChange = 'Bilder/video: ' + parts.join(', ');
+  }
+  history.push(historyItem);
 
   const btn = document.getElementById('save-edit-btn');
   btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Lagrer…';
 
+  let uploaded = [];
   try {
+    uploaded = await uploadMediaItems(editNewMedia);
+    // Lagre uten midlertidige visnings-URL-er
+    const newMedia = editKeptMedia.map(({ url, ...rest }) => rest).concat(uploaded);
+
     const { error } = await sb
       .from('entries')
       .update({
         text: newText,
         tag: editTag,
         entry_date: newDate,
+        media: newMedia,
         edit_history: history
       })
       .eq('id', e.id);
 
     if (error) throw error;
+
+    // Slett fjernede filer først etter at databasen er oppdatert
+    if (editRemovedPaths.length) {
+      await sb.storage.from(STORAGE_BUCKET).remove(editRemovedPaths);
+      editRemovedPaths.forEach(p => signedUrlCache.delete(p));
+    }
+    clearEditNewMedia();
+    editRemovedPaths = [];
     closeModal('edit-modal');
     await loadEntries();
-    toast('Endringer lagret ✓');
+    toast(addedCount ? `Lagret ✓ — ${addedCount} ${addedCount === 1 ? 'fil' : 'filer'} lagt til` : 'Endringer lagret ✓');
   } catch (err) {
+    if (uploaded.length) await sb.storage.from(STORAGE_BUCKET).remove(uploaded.map(u => u.path));
     toast('Feil ved lagring: ' + err.message);
   } finally {
     btn.disabled = false;
+    btn.textContent = 'Lagre endringer';
   }
 }
 
@@ -2424,9 +2731,10 @@ function showHistory(id) {
     <div class="history-item">
       <div class="history-item-meta">${escHTML(h.editedBy)} · ${formatDate(h.editedAt)}</div>
       <div style="white-space:pre-wrap;font-family:'Lora',serif;">${escHTML(h.previousText || '(tom)')}</div>
+      ${h.mediaChange ? `<div class="history-item-meta" style="margin-top:6px;">🖼️ ${escHTML(h.mediaChange)}</div>` : ''}
     </div>
   `).join('');
-  document.getElementById('history-modal').classList.add('open');
+  openModal('history-modal');
 }
 
 async function deleteEntry(id) {
@@ -2451,22 +2759,62 @@ async function deleteEntry(id) {
   }
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+// ── Dialoger: fokus inn ved åpning, tilbake ved lukking, Escape lukker, Tab holdes inne ──
+function openModal(id, focusEl) {
+  lastFocusedBeforeModal = document.activeElement;
+  const el = document.getElementById(id);
+  el.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if (focusEl !== null) {
+    const target = focusEl || el.querySelector('button, [href], input, select, textarea');
+    if (target) setTimeout(() => target.focus({ preventScroll: true }), 30);
+  }
 }
 
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'edit-modal') { clearEditNewMedia(); editRemovedPaths = []; }
+  if (!document.querySelector('.modal-backdrop.open, #lightbox.open')) document.body.style.overflow = '';
+  if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) lastFocusedBeforeModal.focus();
+}
+
+let lastFocusedBeforeLightbox = null;
 function openLightbox(src, type) {
+  lastFocusedBeforeLightbox = document.activeElement;
   const c = document.getElementById('lightbox-content');
   c.innerHTML = type === 'video'
-    ? `<video src="${src}" controls autoplay style="max-width:92vw;max-height:88vh;border-radius:12px;"></video>`
-    : `<img src="${src}" alt="">`;
+    ? `<video src="${src}" controls autoplay playsinline style="max-width:92vw;max-height:85dvh;border-radius:12px;"></video>`
+    : `<img src="${src}" alt="Bilde i full størrelse" style="max-width:92vw;max-height:85dvh;">`;
   document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('lightbox-close').focus(), 30);
 }
 
 function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
   document.getElementById('lightbox-content').innerHTML = '';
+  if (!document.querySelector('.modal-backdrop.open')) document.body.style.overflow = '';
+  if (lastFocusedBeforeLightbox && document.contains(lastFocusedBeforeLightbox)) lastFocusedBeforeLightbox.focus();
 }
+
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') {
+    if (document.getElementById('lightbox').classList.contains('open')) { closeLightbox(); return; }
+    const open = document.querySelector('.modal-backdrop.open');
+    if (open) closeModal(open.id);
+    return;
+  }
+  if (ev.key === 'Tab') {
+    const open = document.querySelector('#lightbox.open') || document.querySelector('.modal-backdrop.open');
+    if (!open) return;
+    const f = Array.from(open.querySelectorAll('button, [href], input:not([hidden]), select, textarea, video[controls]'))
+      .filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  }
+});
 
 // ============================================================================
 // PDF-BOK EKSPORT
