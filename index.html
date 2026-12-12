@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PluriDiary">
 <meta name="theme-color" content="#f5efe6">
-<title>PluriDiary — Felles familiedagbok</title>
+<title>PluriDiary — Felles familiedagbok & oppskrifter</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -113,11 +113,11 @@
     color: var(--umber);
     margin-bottom: 5px;
   }
-  .form-input {
+  .form-input, .form-select, .form-textarea {
     width: 100%;
     border: 1.5px solid var(--parchment);
     border-radius: 11px;
-    padding: 11px 14px;
+    padding: 10px 14px;
     font-family: 'DM Sans', sans-serif;
     font-size: 14.5px;
     color: var(--bark);
@@ -125,7 +125,10 @@
     outline: none;
     transition: border-color 0.15s;
   }
-  .form-input:focus { border-color: var(--terracotta); background: #fffdf9; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--terracotta);
+    background: #fffdf9;
+  }
 
   .primary-btn {
     width: 100%;
@@ -256,7 +259,7 @@
     flex-wrap: wrap;
   }
   .nav-tab {
-    padding: 8px 16px; border-radius: 10px;
+    padding: 8px 15px; border-radius: 10px;
     border: 1px solid transparent;
     background: transparent; color: var(--umber);
     font-family: 'DM Sans', sans-serif;
@@ -460,7 +463,7 @@
 
   .entry-actions {
     display: flex; gap: 5px;
-    opacity: 0.75; transition: opacity 0.15s;
+    opacity: 0.78; transition: opacity 0.15s;
   }
   .entry-card:hover .entry-actions { opacity: 1; }
   .entry-action-btn {
@@ -508,6 +511,154 @@
     text-decoration: underline dotted;
   }
   .edited-badge:hover { color: var(--umber); }
+
+  /* ── RECIPES TAB & SCANNER ── */
+  .scanner-hero {
+    background: #fffdf9;
+    border: 1.5px solid var(--parchment);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .scanner-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .scanner-title {
+    font-family: 'Lora', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--bark);
+  }
+  .scanner-sub {
+    font-size: 13.5px;
+    color: var(--umber);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .scanner-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .scan-btn {
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--sage);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 3px 12px rgba(92,122,98,0.25);
+    transition: all 0.18s;
+  }
+  .scan-btn:hover:not(:disabled) { background: #4d6853; transform: translateY(-1px); }
+  .scan-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+  .recipe-editor {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--parchment);
+  }
+  .recipe-editor.open { display: block; animation: fadeUp 0.25s ease; }
+  .recipe-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 540px) { .recipe-grid-2 { grid-template-columns: 1fr; } }
+
+  .recipe-card {
+    background: #fffdf9;
+    border: 1px solid var(--parchment);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .recipe-card:hover { box-shadow: var(--shadow-lg); }
+  .recipe-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .recipe-card-title {
+    font-family: 'Lora', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--bark);
+  }
+  .recipe-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .recipe-badge {
+    background: var(--warm);
+    border: 1px solid var(--parchment);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--umber);
+  }
+  .recipe-badge.cat {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+    font-weight: 500;
+  }
+  .recipe-columns {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 20px;
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) { .recipe-columns { grid-template-columns: 1fr; } }
+  .recipe-section-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sand);
+    margin-bottom: 8px;
+  }
+  .recipe-ing-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 14px;
+    color: var(--bark);
+  }
+  .recipe-ing-list li::before {
+    content: "• ";
+    color: var(--terracotta);
+    font-weight: bold;
+  }
+  .recipe-step-list {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: 'Lora', serif;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--bark);
+  }
 
   /* ── EDIT MODAL ── */
   .modal-backdrop {
@@ -566,7 +717,7 @@
   .field-group input:focus, .field-group select:focus { border-color: var(--terracotta); }
 
   /* ── EMPTY & TOAST ── */
-  .empty-state { text-align: center; padding: 60px 20px; color: var(--sand); }
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--sand); }
   .empty-state .empty-icon { font-size: 42px; margin-bottom: 12px; }
   .empty-state h3 { font-family: 'Lora', serif; font-size: 18px; color: var(--umber); margin-bottom: 6px; }
 
@@ -597,7 +748,7 @@
     <div class="auth-header">
       <div class="auth-emblem">📖</div>
       <h1>PluriDiary</h1>
-      <p class="subtitle">Familiens felles dagbok, minnebok og arkiv — trygt lagret i skyen.</p>
+      <p class="subtitle">Familiens felles dagbok, oppskriftsbok og arkiv — trygt lagret i skyen.</p>
     </div>
 
     <div id="auth-form-container">
@@ -690,6 +841,7 @@
   <div class="nav-bar">
     <button class="nav-tab active" data-tab="diary" onclick="switchTab('diary')">✍️ Skriv</button>
     <button class="nav-tab" data-tab="entries" onclick="switchTab('entries')">📚 Innlegg</button>
+    <button class="nav-tab" data-tab="recipes" onclick="switchTab('recipes')">🍲 Oppskrifter</button>
     <button class="nav-tab" data-tab="pdf" onclick="switchTab('pdf')">🖨️ Lag PDF-bok</button>
   </div>
 
@@ -701,7 +853,7 @@
         <button class="entry-action-btn" onclick="toggleImportCard()">✕ Lukk</button>
       </div>
       <p class="import-desc">
-        Velg filen <strong>dagbok-entries.json</strong> for å importere minner fra Google Drive. Hvis enkelte innlegg bare viser koordinater (f.eks. 61.21, 10.28), kan du klikke på knappen til høyre for å gjøre dem om til ekte stedsnavn.
+        Velg filen <strong>dagbok-entries.json</strong> for å importere minner fra Google Drive. Hvis enkelte innlegg bare viser koordinater, kan du bruke knappen til høyre for å gjøre dem om til ekte stedsnavn.
       </p>
       <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--bark); cursor:pointer;">
         <input type="checkbox" id="replace-previous-import" checked>
@@ -774,6 +926,110 @@
         <span class="entry-count" id="entry-count"></span>
       </div>
       <div class="entries-list" id="entries-list"></div>
+    </div>
+
+    <!-- ── TAB: RECIPES & GEMINI SCANNER ── -->
+    <div id="tab-recipes" style="display:none">
+      <div class="scanner-hero">
+        <div class="scanner-hero-top">
+          <div class="scanner-title">📸 Skann oppskrift med Gemini</div>
+        </div>
+        <p class="scanner-sub">
+          Ta bilde av en oppskrift i en kokebok, et blad, et skjermbilde eller en håndskrevet lapp — Gemini leser ut ingredienser og fremgangsmåte automatisk.
+        </p>
+        <div class="scanner-actions">
+          <button class="scan-btn" id="scan-recipe-btn" onclick="document.getElementById('recipe-scan-input').click()">
+            📷 Skann bilde av oppskrift
+          </button>
+          <input type="file" id="recipe-scan-input" accept="image/*" style="display:none" onchange="handleRecipeScanFile(this.files[0])">
+          <button class="secondary-btn" onclick="openBlankRecipeEditor()" style="width:auto; padding:11px 16px;">
+            ✍️ Skriv inn manuelt
+          </button>
+        </div>
+
+        <!-- Redigerbar forhåndsvisning av skannet eller ny oppskrift -->
+        <div class="recipe-editor" id="recipe-editor">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <strong style="font-family:'Lora',serif; font-size:16px;" id="recipe-editor-heading">Kontroller og lagre oppskrift</strong>
+            <button class="entry-action-btn" onclick="closeRecipeEditor()">✕ Avbryt</button>
+          </div>
+
+          <div id="recipe-scan-preview-wrap" style="display:none; margin-bottom:14px;">
+            <img id="recipe-scan-preview-img" src="" alt="Skannet oppskrift" style="max-height:160px; border-radius:10px; border:1px solid var(--parchment);">
+          </div>
+
+          <div class="recipe-grid-2">
+            <div class="form-group">
+              <label class="form-label">Navn på oppskrift *</label>
+              <input class="form-input" type="text" id="rec-title" placeholder="F.eks. Verdens beste kanelsnurrer">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kategori</label>
+              <select class="form-select" id="rec-category">
+                <option value="Middag">Middag</option>
+                <option value="Bakst">Bakst</option>
+                <option value="Dessert">Dessert</option>
+                <option value="Frokost & Lunsj">Frokost & Lunsj</option>
+                <option value="Tilbehør">Tilbehør</option>
+                <option value="Drikke">Drikke</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tidsbruk</label>
+              <input class="form-input" type="text" id="rec-prep-time" placeholder="F.eks. 40 min">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Porsjoner / Mengde</label>
+              <input class="form-input" type="text" id="rec-servings" placeholder="F.eks. 4 porsjoner">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Kilde (valgfritt)</label>
+            <input class="form-input" type="text" id="rec-source" placeholder="F.eks. Bestemors kokebok, NRK Mat, Trines Matblogg">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ingredienser (én per linje)</label>
+            <textarea class="form-textarea" id="rec-ingredients" rows="6" placeholder="200 g smør
+3 dl melk
+500 g hvetemel"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fremgangsmåte (ett steg per linje)</label>
+            <textarea class="form-textarea" id="rec-steps" rows="6" placeholder="Smelt smøret og lunk melken.
+Elt deigen smidig i 10 minutter."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Egne notater / tips</label>
+            <input class="form-input" type="text" id="rec-notes" placeholder="F.eks. Stekes midt i ovnen på 220 grader i 10–12 min">
+          </div>
+
+          <button class="save-btn" id="save-recipe-btn" onclick="saveRecipe()" style="width:100%; justify-content:center; padding:12px;">
+            💾 Lagre i familiens oppskriftsbok
+          </button>
+        </div>
+      </div>
+
+      <!-- Søk og filter for lagrede oppskrifter -->
+      <div class="search-wrap">
+        <input type="search" class="search-input" id="recipe-search-input" placeholder="🔍 Søk på rett, ingrediens eller kilde..." oninput="renderRecipes()">
+      </div>
+      <div class="filter-bar">
+        <div class="filter-pills" id="recipe-filter-pills">
+          <button class="filter-pill active" data-rfilter="Alle" onclick="setRecipeFilter('Alle')">Alle</button>
+          <button class="filter-pill" data-rfilter="Favoritter" onclick="setRecipeFilter('Favoritter')">❤️ Favoritter</button>
+          <button class="filter-pill" data-rfilter="Middag" onclick="setRecipeFilter('Middag')">Middag</button>
+          <button class="filter-pill" data-rfilter="Bakst" onclick="setRecipeFilter('Bakst')">Bakst</button>
+          <button class="filter-pill" data-rfilter="Dessert" onclick="setRecipeFilter('Dessert')">Dessert</button>
+          <button class="filter-pill" data-rfilter="Frokost & Lunsj" onclick="setRecipeFilter('Frokost & Lunsj')">Frokost & Lunsj</button>
+        </div>
+        <span class="entry-count" id="recipe-count"></span>
+      </div>
+
+      <div class="entries-list" id="recipes-list"></div>
     </div>
 
     <!-- ── TAB: PDF EXPORT ── -->
@@ -873,11 +1129,15 @@ let currentUser = null;
 let currentFamily = null;
 let currentMember = null;
 let entries = [];
+let recipes = [];
 let signedUrlCache = new Map();
 
 let selectedTag = 'Felles';
 let activeFilter = 'Alle';
+let activeRecipeFilter = 'Alle';
 let pendingMedia = [];
+let pendingRecipeImageBlob = null;
+let editingRecipeId = null;
 let currentLocation = null;
 let editingId = null;
 let editTag = 'Felles';
@@ -1102,6 +1362,7 @@ function resetToAuthScreen() {
   currentFamily = null;
   currentMember = null;
   entries = [];
+  recipes = [];
   document.getElementById('app').style.display = 'none';
   document.getElementById('auth-screen').style.display = 'flex';
   document.getElementById('auth-form-container').style.display = 'block';
@@ -1117,7 +1378,7 @@ async function enterMainApp() {
   document.getElementById('user-name').textContent = currentMember.display_name;
   document.getElementById('user-avatar').textContent = currentMember.display_name[0].toUpperCase();
 
-  await loadEntries();
+  await Promise.all([loadEntries(), loadRecipes()]);
   subscribeToRealtime();
 }
 
@@ -1155,13 +1416,16 @@ async function loadEntries() {
 function subscribeToRealtime() {
   if (realtimeChannel) return;
   realtimeChannel = sb
-    .channel('entries-changes-' + currentFamily.id)
+    .channel('family-changes-' + currentFamily.id)
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'entries', filter: 'family_id=eq.' + currentFamily.id },
-      async () => {
-        await loadEntries();
-      }
+      async () => { await loadEntries(); }
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'recipes', filter: 'family_id=eq.' + currentFamily.id },
+      async () => { await loadRecipes(); }
     )
     .subscribe();
 }
@@ -1199,7 +1463,328 @@ async function hydrateMediaUrls(entryList) {
 }
 
 // ============================================================================
-// FORBEDRET IMPORT (STØTTER ALLE BILDE- OG STEDSFORMATER FRA GAMMEL JSON)
+// OPPSKRIFTER & GEMINI OCR-SKANNER
+// ============================================================================
+async function loadRecipes() {
+  const { data, error } = await sb
+    .from('recipes')
+    .select('*')
+    .eq('family_id', currentFamily.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Feil ved lasting av oppskrifter:', error);
+    return;
+  }
+
+  recipes = data || [];
+
+  // Hent signerte URL-er for skannede originalbilder
+  const imagePaths = recipes.map(r => r.image_path).filter(p => p && !signedUrlCache.has(p));
+  if (imagePaths.length > 0) {
+    const { data: signed } = await sb.storage
+      .from(STORAGE_BUCKET)
+      .createSignedUrls(imagePaths, 60 * 60 * 6);
+    if (signed) {
+      for (const item of signed) {
+        if (item.signedUrl) signedUrlCache.set(item.path, item.signedUrl);
+      }
+    }
+  }
+
+  for (const r of recipes) {
+    if (r.image_path && signedUrlCache.has(r.image_path)) {
+      r.image_url = signedUrlCache.get(r.image_path);
+    }
+  }
+
+  renderRecipes();
+}
+
+async function handleRecipeScanFile(file) {
+  if (!file) return;
+  document.getElementById('recipe-scan-input').value = '';
+
+  const scanBtn = document.getElementById('scan-recipe-btn');
+  scanBtn.disabled = true;
+  scanBtn.innerHTML = '<span class="spinner"></span> Gemini leser oppskriften…';
+
+  try {
+    // Komprimer bildet til god OCR-kvalitet (maks 1600px)
+    const compressedBlob = await compressImageToBlob(file, 1600, 0.88);
+    pendingRecipeImageBlob = compressedBlob;
+
+    const base64 = await blobToBase64(compressedBlob);
+    const previewUrl = URL.createObjectURL(compressedBlob);
+
+    const { data, error } = await sb.functions.invoke('scan-recipe', {
+      body: { imageBase64: base64, mimeType: 'image/jpeg' }
+    });
+
+    if (error) throw new Error(error.message || 'Kunne ikke kontakte oppskriftsskanneren.');
+    if (data?.error) throw new Error(data.error);
+
+    const rec = data?.recipe || {};
+    editingRecipeId = null;
+    document.getElementById('recipe-editor-heading').textContent = '✨ Skannet oppskrift — kontroller og lagre';
+    document.getElementById('recipe-scan-preview-img').src = previewUrl;
+    document.getElementById('recipe-scan-preview-wrap').style.display = 'block';
+
+    document.getElementById('rec-title').value = rec.title || '';
+    const validCats = ['Middag', 'Bakst', 'Dessert', 'Frokost & Lunsj', 'Tilbehør', 'Drikke'];
+    document.getElementById('rec-category').value = validCats.includes(rec.category) ? rec.category : 'Middag';
+    document.getElementById('rec-prep-time').value = rec.prep_time || '';
+    document.getElementById('rec-servings').value = rec.servings || '';
+    document.getElementById('rec-source').value = rec.source || '';
+    document.getElementById('rec-ingredients').value = Array.isArray(rec.ingredients) ? rec.ingredients.join('\n') : '';
+    document.getElementById('rec-steps').value = Array.isArray(rec.steps) ? rec.steps.join('\n') : '';
+    document.getElementById('rec-notes').value = rec.notes || '';
+
+    document.getElementById('recipe-editor').classList.add('open');
+    toast('Oppskrift skannet! Sjekk teksten og trykk Lagre.');
+  } catch (err) {
+    toast('Skannefeil: ' + err.message);
+  } finally {
+    scanBtn.disabled = false;
+    scanBtn.innerHTML = '📷 Skann bilde av oppskrift';
+  }
+}
+
+function openBlankRecipeEditor() {
+  editingRecipeId = null;
+  pendingRecipeImageBlob = null;
+  document.getElementById('recipe-editor-heading').textContent = '✍️ Ny oppskrift';
+  document.getElementById('recipe-scan-preview-wrap').style.display = 'none';
+  document.getElementById('rec-title').value = '';
+  document.getElementById('rec-category').value = 'Middag';
+  document.getElementById('rec-prep-time').value = '';
+  document.getElementById('rec-servings').value = '';
+  document.getElementById('rec-source').value = '';
+  document.getElementById('rec-ingredients').value = '';
+  document.getElementById('rec-steps').value = '';
+  document.getElementById('rec-notes').value = '';
+  document.getElementById('recipe-editor').classList.add('open');
+}
+
+function openEditRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  editingRecipeId = id;
+  pendingRecipeImageBlob = null;
+  document.getElementById('recipe-editor-heading').textContent = '✏️ Rediger oppskrift';
+  document.getElementById('recipe-scan-preview-wrap').style.display = 'none';
+  document.getElementById('rec-title').value = r.title || '';
+  document.getElementById('rec-category').value = r.category || 'Middag';
+  document.getElementById('rec-prep-time').value = r.prep_time || '';
+  document.getElementById('rec-servings').value = r.servings || '';
+  document.getElementById('rec-source').value = r.source || '';
+  document.getElementById('rec-ingredients').value = Array.isArray(r.ingredients) ? r.ingredients.join('\n') : '';
+  document.getElementById('rec-steps').value = Array.isArray(r.steps) ? r.steps.join('\n') : '';
+  document.getElementById('rec-notes').value = r.notes || '';
+  document.getElementById('recipe-editor').classList.add('open');
+  document.getElementById('recipe-editor').scrollIntoView({ behavior: 'smooth' });
+}
+
+function closeRecipeEditor() {
+  document.getElementById('recipe-editor').classList.remove('open');
+  pendingRecipeImageBlob = null;
+  editingRecipeId = null;
+}
+
+async function saveRecipe() {
+  const title = document.getElementById('rec-title').value.trim();
+  if (!title) {
+    toast('Skriv inn navn på oppskriften først');
+    return;
+  }
+
+  const ingredients = document.getElementById('rec-ingredients').value
+    .split('\n').map(s => s.trim()).filter(Boolean);
+  const steps = document.getElementById('rec-steps').value
+    .split('\n').map(s => s.trim()).filter(Boolean);
+
+  const btn = document.getElementById('save-recipe-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Lagrer…';
+
+  try {
+    let imagePath = null;
+    if (pendingRecipeImageBlob) {
+      imagePath = `${currentFamily.id}/recipe_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const { error: upErr } = await sb.storage
+        .from(STORAGE_BUCKET)
+        .upload(imagePath, pendingRecipeImageBlob, { contentType: 'image/jpeg' });
+      if (upErr) throw upErr;
+    }
+
+    const payload = {
+      title,
+      category: document.getElementById('rec-category').value,
+      prep_time: document.getElementById('rec-prep-time').value.trim() || null,
+      servings: document.getElementById('rec-servings').value.trim() || null,
+      source: document.getElementById('rec-source').value.trim() || null,
+      ingredients,
+      steps,
+      notes: document.getElementById('rec-notes').value.trim() || null
+    };
+
+    if (editingRecipeId) {
+      if (imagePath) payload.image_path = imagePath;
+      const { error } = await sb.from('recipes').update(payload).eq('id', editingRecipeId);
+      if (error) throw error;
+      toast('Oppskrift oppdatert ✓');
+    } else {
+      const { error } = await sb.from('recipes').insert({
+        ...payload,
+        family_id: currentFamily.id,
+        user_id: currentUser.id,
+        author_name: currentMember.display_name,
+        image_path: imagePath
+      });
+      if (error) throw error;
+      toast('Oppskrift lagret i oppskriftsboken ✓');
+    }
+
+    closeRecipeEditor();
+    await loadRecipes();
+  } catch (err) {
+    toast('Feil ved lagring av oppskrift: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Lagre i familiens oppskriftsbok';
+  }
+}
+
+async function toggleRecipeFavorite(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  const { error } = await sb
+    .from('recipes')
+    .update({ is_favorite: !r.is_favorite })
+    .eq('id', id);
+  if (!error) await loadRecipes();
+}
+
+async function deleteRecipe(id) {
+  if (!confirm('Slette denne oppskriften?')) return;
+  const target = recipes.find(x => x.id === id);
+  if (target?.image_path) {
+    await sb.storage.from(STORAGE_BUCKET).remove([target.image_path]);
+  }
+  const { error } = await sb.from('recipes').delete().eq('id', id);
+  if (!error) {
+    await loadRecipes();
+    toast('Oppskrift slettet');
+  }
+}
+
+function setRecipeFilter(f) {
+  activeRecipeFilter = f;
+  document.querySelectorAll('#recipe-filter-pills .filter-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.rfilter === f);
+  });
+  renderRecipes();
+}
+
+function renderRecipes() {
+  const query = (document.getElementById('recipe-search-input')?.value || '').trim().toLowerCase();
+
+  let filtered = recipes;
+  if (activeRecipeFilter === 'Favoritter') {
+    filtered = filtered.filter(r => r.is_favorite);
+  } else if (activeRecipeFilter !== 'Alle') {
+    filtered = filtered.filter(r => r.category === activeRecipeFilter);
+  }
+
+  if (query) {
+    filtered = filtered.filter(r =>
+      (r.title || '').toLowerCase().includes(query) ||
+      (r.source || '').toLowerCase().includes(query) ||
+      (r.notes || '').toLowerCase().includes(query) ||
+      (Array.isArray(r.ingredients) && r.ingredients.some(i => i.toLowerCase().includes(query)))
+    );
+  }
+
+  document.getElementById('recipe-count').textContent =
+    `${filtered.length} ${filtered.length === 1 ? 'oppskrift' : 'oppskrifter'}`;
+
+  const list = document.getElementById('recipes-list');
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🍲</div>
+        <h3>Ingen oppskrifter her ennå</h3>
+        <p>${query ? 'Prøv et annet søkeord.' : 'Trykk på «Skann bilde av oppskrift» øverst for å lagre deres første favoritt!'}</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => {
+    const ingHTML = Array.isArray(r.ingredients) && r.ingredients.length
+      ? `<ul class="recipe-ing-list">${r.ingredients.map(i => `<li>${escHTML(i)}</li>`).join('')}</ul>`
+      : '<p style="font-size:13px;color:var(--sand);">Ingen ingredienser registrert</p>';
+
+    const stepHTML = Array.isArray(r.steps) && r.steps.length
+      ? `<ol class="recipe-step-list">${r.steps.map(s => `<li>${escHTML(s)}</li>`).join('')}</ol>`
+      : '<p style="font-size:13px;color:var(--sand);">Ingen fremgangsmåte registrert</p>';
+
+    return `
+      <div class="recipe-card">
+        <div class="recipe-card-header">
+          <div>
+            <div class="recipe-card-title">${escHTML(r.title)}</div>
+            <div style="font-size:12px; color:var(--sand); margin-top:2px;">
+              Lagt til av ${escHTML(r.author_name || 'Familien')}
+            </div>
+          </div>
+          <div class="entry-actions" style="opacity:1;">
+            <button class="entry-action-btn" onclick="toggleRecipeFavorite('${r.id}')" title="Favoritt">
+              ${r.is_favorite ? '❤️' : '🤍'}
+            </button>
+            ${r.image_url ? `<button class="entry-action-btn" onclick="openLightbox('${r.image_url}','image')" title="Se originalbilde">🖼️ Original</button>` : ''}
+            <button class="entry-action-btn" onclick="openEditRecipe('${r.id}')">Rediger</button>
+            <button class="entry-action-btn del" onclick="deleteRecipe('${r.id}')">Slett</button>
+          </div>
+        </div>
+
+        <div class="recipe-badges">
+          <span class="recipe-badge cat">${escHTML(r.category || 'Middag')}</span>
+          ${r.prep_time ? `<span class="recipe-badge">⏱️ ${escHTML(r.prep_time)}</span>` : ''}
+          ${r.servings ? `<span class="recipe-badge">🍽️ ${escHTML(r.servings)}</span>` : ''}
+          ${r.source ? `<span class="recipe-badge">📖 ${escHTML(r.source)}</span>` : ''}
+        </div>
+
+        <div class="recipe-columns">
+          <div>
+            <div class="recipe-section-label">Ingredienser</div>
+            ${ingHTML}
+          </div>
+          <div>
+            <div class="recipe-section-label">Fremgangsmåte</div>
+            ${stepHTML}
+          </div>
+        </div>
+
+        ${r.notes ? `<div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--warm); font-size:13px; color:var(--umber);">💡 ${escHTML(r.notes)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      resolve(dataUrl.split(',')[1]);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// ============================================================================
+// FORBEDRET IMPORT & STEDSNAVN-OPPSLAG
 // ============================================================================
 function toggleImportCard() {
   const card = document.getElementById('import-card');
@@ -1334,9 +1919,7 @@ async function runJsonImport() {
             .from(STORAGE_BUCKET)
             .upload(storagePath, blob, { contentType: blob.type, upsert: true });
 
-          if (upErr) {
-            console.error('Feil ved opplasting til Storage:', upErr);
-          } else {
+          if (!upErr) {
             uploadedMedia.push({
               path: storagePath,
               type: blob.type,
@@ -1435,7 +2018,6 @@ async function resolveCoordinateLocations() {
       console.warn('Klarte ikke slå opp koordinater for innlegg:', entry.id, err);
     }
 
-    // Respekter OpenStreetMap Nominatim sin grense på maks 1 forespørsel per sekund
     await new Promise(r => setTimeout(r, 1100));
   }
 
@@ -1458,7 +2040,7 @@ function guessExtension(mime, filename) {
 }
 
 // ============================================================================
-// KOMPONERING, KLADD & MEDIAOPPLASTING
+// KOMPONERING, KLADD & MEDIAOPPLASTING (DAGBOK)
 // ============================================================================
 function saveDraft() {
   const text = document.getElementById('entry-text').value;
@@ -1657,18 +2239,19 @@ async function saveEntry() {
 // VISNING, SØK, REDIGERING & SLETTING
 // ============================================================================
 function switchTab(tab) {
-  ['diary', 'entries', 'pdf'].forEach(t => {
+  ['diary', 'entries', 'recipes', 'pdf'].forEach(t => {
     document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
   });
   document.querySelectorAll('.nav-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tab);
   });
   if (tab === 'entries') renderEntries();
+  if (tab === 'recipes') renderRecipes();
 }
 
 function setFilter(f) {
   activeFilter = f;
-  document.querySelectorAll('.filter-pill').forEach(p => {
+  document.querySelectorAll('#tab-entries .filter-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.filter === f);
   });
   renderEntries();
@@ -2074,7 +2657,7 @@ function formatDateShort(dateStr) {
 }
 
 function escHTML(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
 }
 
 function capitalize(str) {
