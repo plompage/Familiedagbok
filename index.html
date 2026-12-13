@@ -737,6 +737,7 @@
     white-space: nowrap;
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast:not(.show) { opacity: 0; visibility: hidden; transition: transform 0.28s, opacity 0.2s, visibility 0s 0.28s; }
 
   .spinner {
     width: 16px; height: 16px;
@@ -790,6 +791,117 @@
     white-space: normal; text-align: center;
     max-width: calc(100vw - 32px); width: max-content;
   }
+
+  /* ══ NY NAVIGASJON: Dagbok · Kokebok · Album ══ */
+  .nav-tab { justify-content: center; }
+  .nav-ico { font-size: 16px; line-height: 1; }
+  .section-heading {
+    font-family: 'Lora', serif; font-size: 19px; font-weight: 600; color: var(--bark);
+    margin: 30px 0 14px;
+  }
+  .back-btn {
+    background: none; border: none; color: var(--umber); font: inherit; font-size: 15px;
+    padding: 8px 0; margin-bottom: 8px; cursor: pointer; min-height: 44px;
+  }
+  .back-btn:hover { color: var(--bark); text-decoration: underline; }
+
+  /* Meny-knapp i toppen */
+  .more-menu-wrap { position: relative; }
+  .more-menu {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 350;
+    min-width: 240px; background: #fffdf9; border: 1px solid var(--parchment);
+    border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 6px;
+  }
+  .more-menu[hidden] { display: none; }
+  .more-menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: none; border: none; border-radius: 10px; padding: 11px 12px; min-height: 44px;
+    font: inherit; font-size: 15px; color: var(--bark); cursor: pointer;
+  }
+  .more-menu button:hover, .more-menu button:focus-visible { background: var(--warm); outline: none; }
+  .more-menu button.danger { color: var(--danger); }
+  .more-menu hr { border: none; border-top: 1px solid var(--parchment); margin: 4px 6px; }
+
+  /* Album */
+  .album-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .album-filters { margin-bottom: 8px; }
+  .album-month {
+    font-size: 13px; font-weight: 600; color: var(--sand); letter-spacing: .04em; text-transform: uppercase;
+    margin: 22px 0 8px;
+  }
+  .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .album-item {
+    position: relative; aspect-ratio: 1; padding: 0; border: none; border-radius: 10px; overflow: hidden;
+    background: var(--warm); cursor: pointer; display: block; width: 100%;
+  }
+  .album-item img, .album-item video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+  .album-item:hover img { transform: scale(1.04); }
+  .album-item:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+  .album-play {
+    position: absolute; right: 6px; bottom: 6px; background: rgba(20,16,12,.65); color: #fff;
+    border-radius: 999px; font-size: 11px; padding: 3px 8px; pointer-events: none;
+  }
+
+  /* Albumvisning i lightbox */
+  #lightbox.album-mode { flex-direction: column; padding: 0; }
+  .viewer-stage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 60px 12px 8px; touch-action: pan-y; }
+  .viewer-stage img, .viewer-stage video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+  .viewer-nav {
+    position: fixed; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,.16); color: #fff; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .viewer-nav:hover { background: rgba(255,255,255,.28); }
+  .viewer-prev { left: max(12px, env(safe-area-inset-left)); }
+  .viewer-next { right: max(12px, env(safe-area-inset-right)); }
+  .viewer-nav[disabled] { opacity: .25; cursor: default; }
+  .viewer-caption {
+    width: 100%; color: #f3ede3; text-align: center; font-size: 14px; line-height: 1.5;
+    padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .viewer-caption .vc-meta { opacity: .8; }
+  .viewer-caption .vc-text { max-width: 560px; margin: 4px auto 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: 'Lora', serif; }
+  .viewer-caption button {
+    background: rgba(255,255,255,.16); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 16px; min-height: 40px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .viewer-caption button:hover { background: rgba(255,255,255,.28); }
+  .entry-card { scroll-margin-top: calc(90px + env(safe-area-inset-top)); }
+  #lightbox.album-mode { background: rgba(20,16,12,0.97); z-index: 450; }
+  .entry-card.flash { box-shadow: 0 0 0 3px var(--terracotta), var(--shadow-lg); transition: box-shadow .3s; }
+
+  /* Mobil: menyen som fast bunnlinje (lett å nå med tommelen) */
+  @media (max-width: 720px) {
+    .nav-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; margin: 0; max-width: none;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      overflow: visible; flex-wrap: nowrap;
+      background: rgba(255,253,249,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--parchment);
+      padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    }
+    .nav-tab {
+      flex-direction: column; gap: 2px; min-height: 54px; padding: 6px 4px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 500; color: var(--sand); border: none; box-shadow: none !important;
+      background: transparent !important;
+    }
+    .nav-tab .nav-ico { font-size: 22px; filter: grayscale(.85); opacity: .75; transition: all .15s; }
+    .nav-tab.active { color: var(--terracotta); font-weight: 600; }
+    .nav-tab.active .nav-ico { filter: none; opacity: 1; transform: translateY(-1px); }
+    .nav-tab.active::before {
+      content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--terracotta);
+    }
+    .nav-tab { position: relative; }
+    main { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+    #toast { bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+    .album-grid { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .album-item { border-radius: 4px; }
+    .more-btn .more-label { display: none; }
+    .viewer-nav { display: none; }
+  }
+  @media (max-width: 720px) and (hover: hover) { .viewer-nav { display: flex; } }
+
   /* Installer-som-app-banner */
   #install-banner {
     position: fixed; z-index: 400;
@@ -925,6 +1037,7 @@
     .media-thumb { width: calc((100% - 20px) / 3); height: auto; aspect-ratio: 1; }
     .edit-section-label, .field-group label, .form-label { font-size: 14px; }
   }
+  @media (max-width: 720px) { #install-banner { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 </style>
 </head>
 <body>
@@ -1020,17 +1133,26 @@
           <div class="user-avatar" id="user-avatar" aria-hidden="true">?</div>
           <span id="user-name">Laster...</span>
         </div>
-        <button type="button" class="icon-btn" onclick="toggleImportCard()" title="Importer backup og verktøy" aria-controls="import-card"><span aria-hidden="true">📥</span> Import</button>
-        <button type="button" class="icon-btn" onclick="signOut()">Logg ut</button>
+        <div class="more-menu-wrap">
+          <button type="button" class="icon-btn more-btn" id="more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" onclick="toggleMoreMenu()">
+            <span aria-hidden="true">☰</span> Meny
+          </button>
+          <div class="more-menu" id="more-menu" role="menu" hidden>
+            <button type="button" role="menuitem" onclick="closeMoreMenu(); switchTab('pdf')"><span aria-hidden="true">🖨️</span> Lag PDF-bok</button>
+            <button type="button" role="menuitem" onclick="closeMoreMenu(); switchTab('diary'); toggleImportCard()"><span aria-hidden="true">📥</span> Importer og stedsverktøy</button>
+            <button type="button" role="menuitem" onclick="closeMoreMenu(); copyInviteCode()"><span aria-hidden="true">🔗</span> Kopier familiekode</button>
+            <hr>
+            <button type="button" role="menuitem" class="danger" onclick="closeMoreMenu(); signOut()"><span aria-hidden="true">🚪</span> Logg ut</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
   <nav class="nav-bar" aria-label="Hovedmeny">
-    <button type="button" class="nav-tab active" aria-current="page" data-tab="diary" onclick="switchTab('diary')">✍️ Skriv</button>
-    <button type="button" class="nav-tab" data-tab="entries" onclick="switchTab('entries')">📚 Innlegg</button>
-    <button type="button" class="nav-tab" data-tab="recipes" onclick="switchTab('recipes')">🍲 Oppskrifter</button>
-    <button type="button" class="nav-tab" data-tab="pdf" onclick="switchTab('pdf')">🖨️ Lag PDF-bok</button>
+    <button type="button" class="nav-tab active" aria-current="page" data-tab="diary" onclick="switchTab('diary')"><span class="nav-ico" aria-hidden="true">📖</span><span class="nav-label">Dagbok</span></button>
+    <button type="button" class="nav-tab" data-tab="recipes" onclick="switchTab('recipes')"><span class="nav-ico" aria-hidden="true">🍲</span><span class="nav-label">Kokebok</span></button>
+    <button type="button" class="nav-tab" data-tab="album" onclick="switchTab('album')"><span class="nav-ico" aria-hidden="true">🖼️</span><span class="nav-label">Album</span></button>
   </nav>
 
   <main id="main-content" tabindex="-1">
@@ -1097,16 +1219,12 @@
         </div>
       </div>
 
-      <div id="recent-preview"></div>
-    </div>
-
-    <!-- ── TAB: ENTRIES ── -->
-    <div id="tab-entries" style="display:none">
+      <h2 class="section-heading" id="all-entries-heading">Alle minner</h2>
       <div class="search-wrap">
         <input type="search" class="search-input" id="search-input" aria-label="Søk i innlegg" enterkeyhint="search" placeholder="🔍 Søk i minner, steder eller forfatter…" oninput="renderEntries()">
       </div>
       <div class="filter-bar">
-        <div class="filter-pills" role="group" aria-label="Filtrer på kapittel">
+        <div class="filter-pills" role="group" aria-label="Filtrer på kapittel" id="diary-filters">
           <button type="button" class="filter-pill active" aria-pressed="true" data-filter="Alle" onclick="setFilter('Alle')">Alle</button>
           <button type="button" class="filter-pill" aria-pressed="false" data-filter="Felles" onclick="setFilter('Felles')">🏡 Felles</button>
           <button type="button" class="filter-pill" aria-pressed="false" data-filter="Liv" onclick="setFilter('Liv')">🌿 Liv</button>
@@ -1114,7 +1232,7 @@
         </div>
         <span class="entry-count" id="entry-count" aria-live="polite"></span>
       </div>
-      <div class="entries-list" id="entries-list" role="feed" aria-label="Dagbokinnlegg"></div>
+      <div class="entries-list" id="entries-list" role="feed" aria-labelledby="all-entries-heading"></div>
     </div>
 
     <!-- ── TAB: RECIPES & GEMINI SCANNER ── -->
@@ -1221,8 +1339,24 @@ Elt deigen smidig i 10 minutter."></textarea>
       <div class="entries-list" id="recipes-list"></div>
     </div>
 
+    <!-- ── TAB: ALBUM ── -->
+    <div id="tab-album" style="display:none">
+      <div class="album-top">
+        <h2 class="section-heading" style="margin:0">Album</h2>
+        <span class="entry-count" id="album-count" aria-live="polite"></span>
+      </div>
+      <div class="filter-pills album-filters" role="group" aria-label="Filtrer album på kapittel">
+        <button type="button" class="filter-pill active" aria-pressed="true" data-afilter="Alle" onclick="setAlbumFilter('Alle')">Alle</button>
+        <button type="button" class="filter-pill" aria-pressed="false" data-afilter="Felles" onclick="setAlbumFilter('Felles')">🏡 Felles</button>
+        <button type="button" class="filter-pill" aria-pressed="false" data-afilter="Liv" onclick="setAlbumFilter('Liv')">🌿 Liv</button>
+        <button type="button" class="filter-pill" aria-pressed="false" data-afilter="Lara" onclick="setAlbumFilter('Lara')">🌸 Lara</button>
+      </div>
+      <div id="album-content"></div>
+    </div>
+
     <!-- ── TAB: PDF EXPORT ── -->
     <div id="tab-pdf" style="display:none">
+      <button type="button" class="back-btn" onclick="switchTab('diary')">← Tilbake til dagboken</button>
       <div class="pdf-panel">
         <h2>🖨️ Lag PDF-minnebok</h2>
         <p>Velg tidsperiode og kapittel — vi setter sammen innlegg og bilder til en pen PDF klar til utskrift eller arkivering.</p>
@@ -1612,6 +1746,7 @@ async function loadEntries() {
   await hydrateMediaUrls(entries);
   renderRecentPreview();
   renderEntries();
+  renderAlbum();
 
   if (entries.length === 0) {
     document.getElementById('import-card').style.display = 'flex';
@@ -2467,21 +2602,24 @@ async function saveEntry() {
 // VISNING, SØK, REDIGERING & SLETTING
 // ============================================================================
 function switchTab(tab) {
-  ['diary', 'entries', 'recipes', 'pdf'].forEach(t => {
+  if (tab === 'entries') tab = 'diary';
+  ['diary', 'recipes', 'album', 'pdf'].forEach(t => {
     document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
   });
+  window.scrollTo(0, 0);
   document.querySelectorAll('.nav-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tab);
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  if (tab === 'entries') renderEntries();
+  if (tab === 'diary') renderEntries();
   if (tab === 'recipes') renderRecipes();
+  if (tab === 'album') renderAlbum();
 }
 
 function setFilter(f) {
   activeFilter = f;
-  document.querySelectorAll('#tab-entries .filter-pill').forEach(p => {
+  document.querySelectorAll('#diary-filters .filter-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.filter === f);
     p.setAttribute('aria-pressed', String(p.dataset.filter === f));
   });
@@ -2490,6 +2628,7 @@ function setFilter(f) {
 
 function renderRecentPreview() {
   const el = document.getElementById('recent-preview');
+  if (!el) return;
   if (!entries.length) { el.innerHTML = ''; return; }
   const recent = entries.slice(0, 3);
   el.innerHTML = `
@@ -2524,7 +2663,7 @@ function renderEntries() {
       <div class="empty-state">
         <div class="empty-icon">📭</div>
         <h3>Ingen innlegg funnet</h3>
-        <p>${query ? 'Prøv et annet søkeord.' : 'Skriv det første dagbokinnlegget under «Skriv»-fanen!'}</p>
+        <p>${query ? 'Prøv et annet søkeord.' : 'Skriv det første dagbokinnlegget i feltet over!'}</p>
       </div>`;
     return;
   }
@@ -2565,7 +2704,7 @@ function entryCardHTML(e) {
     : '';
 
   return `
-    <article class="entry-card" aria-label="Innlegg av ${escHTML(authorName)}, ${escHTML(dateStr)}">
+    <article class="entry-card" id="entry-${e.id}" aria-label="Innlegg av ${escHTML(authorName)}, ${escHTML(dateStr)}">
       <div class="entry-header">
         <div class="entry-meta-left">
           <div class="entry-author-dot ${aClass}" aria-hidden="true">${escHTML(authorName[0].toUpperCase())}</div>
@@ -2815,8 +2954,10 @@ function openLightbox(src, type) {
 }
 
 function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
+  albumViewerIndex = -1;
+  document.getElementById('lightbox').classList.remove('open', 'album-mode');
   document.getElementById('lightbox-content').innerHTML = '';
+  document.getElementById('lightbox-content').style.cssText = '';
   if (!document.querySelector('.modal-backdrop.open')) document.body.style.overflow = '';
   if (lastFocusedBeforeLightbox && document.contains(lastFocusedBeforeLightbox)) lastFocusedBeforeLightbox.focus();
 }
@@ -2824,6 +2965,7 @@ function closeLightbox() {
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') {
     if (document.getElementById('lightbox').classList.contains('open')) { closeLightbox(); return; }
+    if (!document.getElementById('more-menu').hidden) { closeMoreMenu(true); return; }
     const open = document.querySelector('.modal-backdrop.open');
     if (open) closeModal(open.id);
     return;
@@ -2838,6 +2980,171 @@ document.addEventListener('keydown', ev => {
     if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
     else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
   }
+});
+
+
+// ============================================================================
+// TOPPMENY (☰ Meny)
+// ============================================================================
+function toggleMoreMenu() {
+  const m = document.getElementById('more-menu');
+  if (m.hidden) openMoreMenu(); else closeMoreMenu(true);
+}
+function openMoreMenu() {
+  const m = document.getElementById('more-menu');
+  m.hidden = false;
+  document.getElementById('more-btn').setAttribute('aria-expanded', 'true');
+  setTimeout(() => m.querySelector('button')?.focus(), 10);
+}
+function closeMoreMenu(returnFocus) {
+  const m = document.getElementById('more-menu');
+  if (m.hidden) return;
+  m.hidden = true;
+  document.getElementById('more-btn').setAttribute('aria-expanded', 'false');
+  if (returnFocus) document.getElementById('more-btn').focus();
+}
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('.more-menu-wrap')) closeMoreMenu(false);
+});
+
+// ============================================================================
+// ALBUM — alle bilder og videoer fra dagboken
+// ============================================================================
+let albumFilter = 'Alle';
+let albumItems = [];
+let albumViewerIndex = -1;
+
+function setAlbumFilter(f) {
+  albumFilter = f;
+  document.querySelectorAll('.album-filters .filter-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.afilter === f);
+    p.setAttribute('aria-pressed', String(p.dataset.afilter === f));
+  });
+  renderAlbum();
+}
+
+function collectAlbumItems() {
+  const list = [];
+  for (const e of entries) {
+    if (albumFilter !== 'Alle' && e.tag !== albumFilter) continue;
+    (e.media || []).forEach((m, i) => {
+      if (!m.url) return;
+      list.push({ url: m.url, isVideo: !!m.type?.startsWith('video/'), entry: e, index: i });
+    });
+  }
+  return list; // entries er allerede sortert nyeste først
+}
+
+function renderAlbum() {
+  const wrap = document.getElementById('album-content');
+  if (!wrap) return;
+  albumItems = collectAlbumItems();
+  const imgCount = albumItems.filter(x => !x.isVideo).length;
+  const vidCount = albumItems.length - imgCount;
+  document.getElementById('album-count').textContent =
+    `${imgCount} ${imgCount === 1 ? 'bilde' : 'bilder'}${vidCount ? ` · ${vidCount} ${vidCount === 1 ? 'video' : 'videoer'}` : ''}`;
+
+  if (!albumItems.length) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🖼️</div>
+        <h3>Ingen bilder ennå</h3>
+        <p>Bilder du legger til i dagbokinnlegg dukker opp her automatisk.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  let currentMonth = null;
+  albumItems.forEach((it, idx) => {
+    const d = new Date(it.entry.entry_date);
+    const month = capitalize(d.toLocaleDateString('no-NO', { month: 'long', year: 'numeric' }));
+    if (month !== currentMonth) {
+      if (currentMonth !== null) html += '</div>';
+      html += `<h3 class="album-month">${escHTML(month)}</h3><div class="album-grid" role="list">`;
+      currentMonth = month;
+    }
+    const label = `${it.isVideo ? 'Video' : 'Bilde'} fra ${formatDateShort(it.entry.entry_date)}${it.entry.tag ? ', ' + it.entry.tag : ''}`;
+    html += `<button type="button" class="album-item" role="listitem" onclick="openAlbumViewer(${idx})" aria-label="${escHTML(label)}">
+      ${it.isVideo
+        ? `<video src="${it.url}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video><span class="album-play" aria-hidden="true">▶ Video</span>`
+        : `<img src="${it.url}" loading="lazy" decoding="async" alt="">`}
+    </button>`;
+  });
+  html += '</div>';
+  wrap.innerHTML = html;
+}
+
+function openAlbumViewer(idx) {
+  lastFocusedBeforeLightbox = document.activeElement;
+  const lb = document.getElementById('lightbox');
+  lb.classList.add('open', 'album-mode');
+  document.body.style.overflow = 'hidden';
+  showAlbumItem(idx);
+  setTimeout(() => document.getElementById('lightbox-close').focus(), 30);
+}
+
+function showAlbumItem(idx) {
+  if (idx < 0 || idx >= albumItems.length) return;
+  albumViewerIndex = idx;
+  const it = albumItems[idx];
+  const e = it.entry;
+  const c = document.getElementById('lightbox-content');
+  const snippet = (e.text || '').trim();
+  c.style.cssText = 'display:flex;flex-direction:column;width:100%;height:100%;';
+  c.innerHTML = `
+    <button type="button" class="viewer-nav viewer-prev" onclick="showAlbumItem(${idx - 1})" aria-label="Forrige" ${idx === 0 ? 'disabled' : ''}>‹</button>
+    <button type="button" class="viewer-nav viewer-next" onclick="showAlbumItem(${idx + 1})" aria-label="Neste" ${idx === albumItems.length - 1 ? 'disabled' : ''}>›</button>
+    <div class="viewer-stage" id="viewer-stage">
+      ${it.isVideo
+        ? `<video src="${it.url}" controls autoplay playsinline></video>`
+        : `<img src="${it.url}" alt="Bilde fra ${escHTML(formatDateShort(e.entry_date))}">`}
+    </div>
+    <div class="viewer-caption">
+      <div class="vc-meta">${escHTML(formatDateShort(e.entry_date))} · ${escHTML(e.tag || '')} · ${escHTML(e.author_name || '')} — ${idx + 1} av ${albumItems.length}</div>
+      ${snippet ? `<div class="vc-text">${escHTML(snippet)}</div>` : ''}
+      <button type="button" onclick="goToEntry('${e.id}')">📖 Vis innlegget</button>
+    </div>`;
+  attachViewerSwipe();
+  // Forhåndslast nabobilder for rask bla
+  [idx - 1, idx + 1].forEach(j => { const n = albumItems[j]; if (n && !n.isVideo) { const im = new Image(); im.src = n.url; } });
+}
+
+function attachViewerSwipe() {
+  const stage = document.getElementById('viewer-stage');
+  if (!stage) return;
+  let x0 = null, y0 = null;
+  stage.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchend', ev => {
+    if (x0 === null) return;
+    const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) showAlbumItem(albumViewerIndex + (dx < 0 ? 1 : -1));
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.3) closeLightbox();
+  }, { passive: true });
+}
+
+function goToEntry(id) {
+  closeLightbox();
+  const search = document.getElementById('search-input');
+  if (search) search.value = '';
+  setFilter('Alle');
+  switchTab('diary');
+  requestAnimationFrame(() => {
+    const el = document.getElementById('entry-' + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('flash');
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+    setTimeout(() => el.classList.remove('flash'), 1800);
+  });
+}
+
+document.addEventListener('keydown', ev => {
+  if (albumViewerIndex < 0) return;
+  if (ev.key === 'ArrowRight') { ev.preventDefault(); showAlbumItem(albumViewerIndex + 1); }
+  if (ev.key === 'ArrowLeft')  { ev.preventDefault(); showAlbumItem(albumViewerIndex - 1); }
 });
 
 // ============================================================================
