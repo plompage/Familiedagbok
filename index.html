@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="PluriDiary">
 <meta name="theme-color" content="#faf7f2">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="PluriDiary">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>PluriDiary — Felles familiedagbok & oppskrifter</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -786,6 +790,26 @@
     white-space: normal; text-align: center;
     max-width: calc(100vw - 32px); width: max-content;
   }
+  /* Installer-som-app-banner */
+  #install-banner {
+    position: fixed; z-index: 400;
+    left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 520px; margin: 0 auto;
+    background: #fffdf9; border: 1px solid var(--parchment); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); padding: 14px 14px 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  #install-banner[hidden] { display: none; }
+  #install-banner img { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+  #install-banner .ib-text { flex: 1; font-size: 14px; line-height: 1.45; color: var(--bark); }
+  #install-banner .ib-text strong { display: block; font-family: 'Lora', serif; font-size: 15px; margin-bottom: 2px; }
+  #install-banner .ib-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #install-banner button { font: inherit; font-size: 14px; border-radius: 10px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  #install-banner .ib-primary { background: var(--terracotta); color: #fff; border: none; font-weight: 500; }
+  #install-banner .ib-secondary { background: transparent; color: var(--umber); border: 1px solid var(--parchment); }
+  #install-banner .ib-share { display: inline-block; vertical-align: -3px; width: 16px; height: 16px; }
+
   #lightbox-close {
     top: calc(14px + env(safe-area-inset-top));
     right: calc(14px + env(safe-area-inset-right));
@@ -3020,6 +3044,84 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
 }
+
+// ============================================================================
+// INSTALLER SOM APP (PWA) — hjemskjerm på iPhone og Android
+// ============================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker:', err));
+  });
+}
+
+(function setupInstallBanner() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('pluridiary_install_dismissed') === '1'; } catch (_) {}
+  if (dismissed) return;
+
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOSSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.hidden = true;
+  banner.setAttribute('role', 'region');
+  banner.setAttribute('aria-label', 'Legg til PluriDiary på hjemskjermen');
+  document.body.appendChild(banner);
+
+  const shareIcon = '<svg class="ib-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+  function render(bodyHTML, showInstallBtn) {
+    banner.innerHTML = `
+      <img src="icons/icon-192.png" alt="">
+      <div class="ib-text">
+        <strong>Legg PluriDiary på hjemskjermen</strong>
+        ${bodyHTML}
+        <div class="ib-actions">
+          ${showInstallBtn ? '<button type="button" class="ib-primary" data-act="install">Installer app</button>' : ''}
+          <button type="button" class="ib-secondary" data-act="close">${showInstallBtn ? 'Ikke nå' : 'Skjønner'}</button>
+        </div>
+      </div>`;
+    banner.hidden = false;
+  }
+
+  function hide(remember) {
+    banner.hidden = true;
+    if (remember) { try { localStorage.setItem('pluridiary_install_dismissed', '1'); } catch (_) {} }
+  }
+
+  let deferredPrompt = null;
+
+  banner.addEventListener('click', async (ev) => {
+    const act = ev.target.closest('button')?.dataset.act;
+    if (act === 'close') hide(true);
+    if (act === 'install' && deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      hide(outcome === 'accepted');
+    }
+  });
+
+  // Android (Chrome, Samsung Internet, Edge m.fl.): ekte installeringsknapp
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    render('<span>Åpnes som en egen app, uten nettleserens adresselinje.</span>', true);
+  });
+  window.addEventListener('appinstalled', () => { hide(true); toast('PluriDiary er lagt til på hjemskjermen'); });
+
+  // iPhone/iPad: Apple tillater ikke knapp — vis kort veiledning
+  if (isIOSSafari) {
+    setTimeout(() => render(`<span>Trykk på Del-knappen ${shareIcon} nederst i Safari, og velg <b>«Legg til på Hjem-skjerm»</b>.</span>`, false), 1500);
+  } else if (isIOS) {
+    setTimeout(() => render(`<span>Trykk på Del-knappen ${shareIcon} og velg <b>«Legg til på Hjem-skjerm»</b>. Finner du det ikke, åpne siden i Safari.</span>`, false), 1500);
+  }
+})();
 </script>
 </body>
 </html>
