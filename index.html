@@ -15,6 +15,7 @@
 <title>PluriDiary — Felles familiedagbok & oppskrifter</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1452,7 +1453,10 @@ const SUPABASE_URL = 'https://xqpzafzggiqixuvbapbj.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxcHphZnpnZ2lxaXh1dmJhcGJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjg1MjgsImV4cCI6MjExMjYwNDUyOH0.skR36eJ65A2Fh2r_2c4HEi54hR5jlZ4HdbTMVO0erUk';
 
 const STORAGE_BUCKET = 'family-media';
-const MAX_VIDEO_BYTES = 45 * 1024 * 1024;
+const MAX_MEDIA_MB = 300;
+const MAX_VIDEO_BYTES = MAX_MEDIA_MB * 1024 * 1024;   // øvre grense per fil (video og ukomprimerte bilder)
+const RESUMABLE_THRESHOLD = 6 * 1024 * 1024;           // filer over 6 MB lastes opp i biter (TUS), anbefalt av Supabase
+const TUS_CHUNK_SIZE = 6 * 1024 * 1024;                // Supabase krever nøyaktig 6 MB biter
 
 // ============================================================================
 // INITIALISERING & STATE
@@ -2422,6 +2426,10 @@ async function filesToMediaItems(files) {
         });
       } else {
         // Nettleseren klarte ikke å lese bildet (f.eks. HEIC på enkelte Android-telefoner) — last opp originalen
+        if (file.size > MAX_VIDEO_BYTES) {
+          toast(`Bildet er over ${MAX_MEDIA_MB} MB og kan ikke lastes opp.`);
+          continue;
+        }
         items.push({
           file,
           previewUrl: URL.createObjectURL(file),
@@ -2431,7 +2439,7 @@ async function filesToMediaItems(files) {
       }
     } else if (file.type.startsWith('video/')) {
       if (file.size > MAX_VIDEO_BYTES) {
-        toast('Videoen er over 45 MB — velg et kortere klipp.');
+        toast(`Videoen er ${Math.round(file.size / 1048576)} MB — grensen er ${MAX_MEDIA_MB} MB. Velg et kortere klipp.`);
         continue;
       }
       items.push({
@@ -2452,24 +2460,76 @@ async function handleFiles(files) {
   document.getElementById('file-input').value = '';
 }
 
-// Laster opp en liste med medieobjekter til Supabase Storage og returnerer metadata for databasen
-async function uploadMediaItems(items) {
+// Laster opp én fil i 6 MB-biter (TUS). Tåler brudd i nettet og fortsetter der den slapp.
+async function uploadResumable(storagePath, file, contentType, onProgress) {
+  if (!window.tus) throw new Error('Opplastingsmodulen ble ikke lastet — sjekk nettet og last siden på nytt.');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error('Du er logget ut — logg inn på nytt.');
+  const projectRef = new URL(SUPABASE_URL).hostname.split('.')[0];
+  return new Promise((resolve, reject) => {
+    const upload = new tus.Upload(file, {
+      endpoint: `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`,
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      headers: { authorization: `Bearer ${session.access_token}`, 'x-upsert': 'false' },
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      metadata: { bucketName: STORAGE_BUCKET, objectName: storagePath, contentType, cacheControl: '3600' },
+      chunkSize: TUS_CHUNK_SIZE,
+      onError: (err) => {
+        const body = err?.originalResponse?.getBody?.() || '';
+        if (/maximum allowed size|Payload too large|413/i.test(body + err.message)) {
+          reject(new Error(`Filen er større enn Supabase-grensen. Øk «Global file size limit» og grensen på bøtta «${STORAGE_BUCKET}» til ${MAX_MEDIA_MB} MB.`));
+        } else reject(err);
+      },
+      onProgress: (sent, total) => onProgress && onProgress(sent, total),
+      onSuccess: () => resolve(),
+    });
+    upload.findPreviousUploads().then(prev => {
+      if (prev.length) upload.resumeFromPreviousUpload(prev[0]);
+      upload.start();
+    });
+  });
+}
+
+// Laster opp en liste med medieobjekter til Supabase Storage og returnerer metadata for databasen.
+// onProgress(prosent) kalles underveis slik at knappen kan vise fremdrift.
+async function uploadMediaItems(items, onProgress) {
   const uploaded = [];
+  const totalBytes = items.reduce((sum, m) => sum + (m.file?.size || 0), 0) || 1;
+  let doneBytes = 0;
+  const report = (extra) => onProgress && onProgress(Math.min(99, Math.round((doneBytes + extra) / totalBytes * 100)));
   for (let i = 0; i < items.length; i++) {
     const m = items[i];
     const ext = guessExtension(m.type, m.name);
     const storagePath = `${currentFamily.id}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-    const { error: upErr } = await sb.storage
-      .from(STORAGE_BUCKET)
-      .upload(storagePath, m.file, { contentType: m.type });
-    if (upErr) {
+    try {
+      if (m.file.size > RESUMABLE_THRESHOLD) {
+        await uploadResumable(storagePath, m.file, m.type, (sent) => report(sent));
+      } else {
+        const { error: upErr } = await sb.storage
+          .from(STORAGE_BUCKET)
+          .upload(storagePath, m.file, { contentType: m.type });
+        if (upErr) {
+          if (/maximum allowed size|exceeded/i.test(upErr.message)) {
+            throw new Error(`Filen er større enn Supabase-grensen. Øk grensen på bøtta «${STORAGE_BUCKET}» til ${MAX_MEDIA_MB} MB.`);
+          }
+          throw upErr;
+        }
+      }
+    } catch (err) {
       // Rydd opp i filer som allerede ble lastet opp i denne runden
       if (uploaded.length) await sb.storage.from(STORAGE_BUCKET).remove(uploaded.map(u => u.path));
-      throw upErr;
+      throw err;
     }
+    doneBytes += m.file.size;
+    report(0);
     uploaded.push({ path: storagePath, type: m.type, name: m.name });
   }
   return uploaded;
+}
+
+function setUploadProgress(btn, pct) {
+  btn.innerHTML = `<span class="spinner" aria-hidden="true"></span> Laster opp ${pct} %`;
 }
 
 function compressImageToBlob(file, maxDim, quality) {
@@ -2560,7 +2620,8 @@ async function saveEntry() {
   btn.innerHTML = '<span class="spinner"></span> Lagrer…';
 
   try {
-    const uploadedMedia = await uploadMediaItems(pendingMedia);
+    const uploadedMedia = await uploadMediaItems(pendingMedia, pct => setUploadProgress(btn, pct));
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Lagrer…';
     pendingMedia.forEach(m => URL.revokeObjectURL(m.previewUrl));
 
     const dtVal = document.getElementById('entry-datetime').value;
@@ -2851,7 +2912,8 @@ async function saveEdit() {
 
   let uploaded = [];
   try {
-    uploaded = await uploadMediaItems(editNewMedia);
+    uploaded = await uploadMediaItems(editNewMedia, pct => setUploadProgress(btn, pct));
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Lagrer…';
     // Lagre uten midlertidige visnings-URL-er
     const newMedia = editKeptMedia.map(({ url, ...rest }) => rest).concat(uploaded);
 
