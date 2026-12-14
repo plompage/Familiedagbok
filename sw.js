@@ -1,6 +1,6 @@
 // PluriDiary service worker — gjør appen installerbar og gir enkel offline-start.
 // Data fra Supabase hentes alltid fra nettet og caches aldri her.
-const CACHE = 'pluridiary-v2';
+const CACHE = 'pluridiary-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -21,6 +21,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase, fonter, CDN: rett til nettet
+  if (url.pathname.includes('/beta/')) return;     // den nye versjonen har sin egen service worker
 
   // Sider: nett først (alltid nyeste versjon), cache som reserve uten nett
   if (req.mode === 'navigate') {
