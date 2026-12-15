@@ -94,7 +94,7 @@
     </div>
   {/if}
 
-  <div class="cols">
+  <div class:cols={personsEnabled()} class:single={!personsEnabled()}>
     <div class="col">
       {#if personsEnabled()}
         <div class="head">
@@ -218,5 +218,6 @@
   @media (min-width: 64rem) {
     .fampage { max-width: 76rem; padding: var(--s4) var(--s6) var(--s6); }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: start; }
+    .single { max-width: 40rem; }
   }
 </style>
