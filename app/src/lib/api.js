@@ -12,6 +12,7 @@ async function createSupabaseApi() {
   const { createClient } = await import('@supabase/supabase-js');
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const check = ({ data, error }) => { if (error) throw error; return data; };
+  const rpc = async (fn, args) => check(await sb.rpc(fn, args));
 
   return {
     demo: false,
@@ -44,17 +45,45 @@ async function createSupabaseApi() {
       if (!rows?.length) return null;
       return { member: rows[0], family: rows[0].families };
     },
-    async createFamily(user, displayName, familyName) {
-      const family = check(await sb.from('families').insert({ name: familyName, created_by: user.id }).select().single());
-      const member = check(await sb.from('family_members').insert({ family_id: family.id, user_id: user.id, display_name: displayName, role: 'admin' }).select().single());
-      return { family, member };
+    // Familie opprettes og man blir med via funksjoner i databasen, som sjekker kode og rettigheter
+    async createFamily(_user, displayName, familyName) {
+      return rpc('create_family', { p_family_name: familyName, p_display_name: displayName });
     },
-    async joinFamily(user, displayName, code) {
-      const { data: family, error } = await sb.from('families').select('*').eq('invite_code', code).maybeSingle();
-      if (error || !family) throw new Error('Fant ingen familie med denne koden. Sjekk at koden er skrevet riktig.');
-      const member = check(await sb.from('family_members').insert({ family_id: family.id, user_id: user.id, display_name: displayName, role: 'member' }).select().single());
-      return { family, member };
+    async joinFamily(_user, displayName, code) {
+      return rpc('join_family', { p_code: code, p_display_name: displayName });
     },
+    async acceptInvitation(token, displayName) {
+      return rpc('accept_invitation', { p_token: token, p_display_name: displayName });
+    },
+    async newInviteCode(familyId) {
+      return rpc('new_invite_code', { p_family: familyId });
+    },
+
+    // «Min familie». listPersons gir null hvis databasen ikke er oppdatert ennå.
+    async listPersons(familyId) {
+      const { data, error } = await sb.from('persons').select('*').eq('family_id', familyId).order('sort_order').order('created_at');
+      if (error) {
+        if (error.code === '42P01' || error.code === 'PGRST205' || /does not exist|Could not find the table/i.test(error.message)) return null;
+        throw error;
+      }
+      return data;
+    },
+    async insertPerson(row) { return check(await sb.from('persons').insert(row).select().single()); },
+    async updatePerson(id, patch) { check(await sb.from('persons').update(patch).eq('id', id)); },
+    async listMembers(familyId) {
+      return check(await sb.from('family_members').select('*').eq('family_id', familyId).order('joined_at')) || [];
+    },
+    async updateMember(id, patch) { check(await sb.from('family_members').update(patch).eq('id', id)); },
+    async removeMember(id) { check(await sb.from('family_members').delete().eq('id', id)); },
+    async listInvitations(familyId) {
+      const { data, error } = await sb.from('invitations').select('*').eq('family_id', familyId).is('used_at', null).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false });
+      if (error) return [];
+      return data;
+    },
+    async createInvitation(familyId, personId, role = 'member') {
+      return check(await sb.from('invitations').insert({ family_id: familyId, person_id: personId, role }).select().single());
+    },
+    async deleteInvitation(id) { check(await sb.from('invitations').delete().eq('id', id)); },
 
     async listEntries(familyId) {
       return check(await sb.from('entries').select('*').eq('family_id', familyId).order('entry_date', { ascending: false })) || [];
@@ -117,11 +146,12 @@ async function createSupabaseApi() {
       return data?.recipe || {};
     },
 
-    subscribe(familyId, { onEntries, onRecipes }) {
-      const ch = sb.channel('family-changes-' + familyId)
+    subscribe(familyId, { onEntries, onRecipes, onPersons }) {
+      let ch = sb.channel('family-changes-' + familyId)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'entries', filter: 'family_id=eq.' + familyId }, () => onEntries())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes', filter: 'family_id=eq.' + familyId }, () => onRecipes())
-        .subscribe();
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes', filter: 'family_id=eq.' + familyId }, () => onRecipes());
+      if (onPersons) ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: 'persons', filter: 'family_id=eq.' + familyId }, () => onPersons());
+      ch.subscribe();
       return () => sb.removeChannel(ch);
     }
   };

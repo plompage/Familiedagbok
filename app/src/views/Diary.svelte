@@ -7,7 +7,7 @@
   import Fab from '../components/Fab.svelte';
   import { app, visibleEntries } from '../lib/state.svelte.js';
   import { openOverlay } from '../lib/router.svelte.js';
-  import { TAGS } from '../lib/config.js';
+  import { people, matchesPerson, colorKey, entryPersonIds } from '../lib/people.svelte.js';
   import { monthKey, monthLabel, debounce, plural } from '../lib/utils.js';
 
   const PAGE = 30;
@@ -24,7 +24,7 @@
 
   const filtered = $derived.by(() => {
     let list = visibleEntries();
-    if (filter !== 'Alle') list = list.filter((e) => e.tag === filter);
+    if (filter !== 'Alle') list = list.filter((e) => matchesPerson(e, filter));
     if (q) list = list.filter((e) =>
       (e.text || '').toLowerCase().includes(q) ||
       (e.author_name || '').toLowerCase().includes(q) ||
@@ -67,7 +67,12 @@
   });
   const tagCounts = $derived.by(() => {
     const c = { Alle: 0 };
-    for (const e of visibleEntries()) { c.Alle++; c[e.tag] = (c[e.tag] || 0) + 1; }
+    for (const e of visibleEntries()) {
+      c.Alle++;
+      const ids = entryPersonIds(e);
+      if (!ids.length) c.Felles = (c.Felles || 0) + 1;
+      ids.forEach((id) => (c[id] = (c[id] || 0) + 1));
+    }
     return c;
   });
   const recentMedia = $derived.by(() => {
@@ -110,8 +115,9 @@
     {/if}
     <div class="chips scroll" role="group" aria-label="Vis minner for">
       <button class="chip" aria-pressed={filter === 'Alle'} onclick={() => setFilter('Alle')}>Alle</button>
-      {#each TAGS as t}
-        <button class="chip" aria-pressed={filter === t.id} onclick={() => setFilter(t.id)}><span class="dot td-{t.id.toLowerCase()}" aria-hidden="true"></span>{t.label}</button>
+      <button class="chip" aria-pressed={filter === 'Felles'} onclick={() => setFilter('Felles')}><span class="pdot pc-felles" aria-hidden="true"></span>Hele familien</button>
+      {#each people() as p (p.id)}
+        <button class="chip" aria-pressed={filter === p.id} onclick={() => setFilter(p.id)}><span class="pdot pc-{colorKey(p)}" aria-hidden="true"></span>{p.name}</button>
       {/each}
     </div>
   </div>
@@ -179,10 +185,10 @@
     <section class="card box" aria-labelledby="r-who">
       <h2 class="rh" id="r-who">Vis minner for</h2>
       <ul class="opts">
-        {#each [{ id: 'Alle', label: 'Alle' }, ...TAGS] as t}
+        {#each [{ id: 'Alle', label: 'Alle', c: null }, { id: 'Felles', label: 'Hele familien', c: 'felles' }, ...people().map((p) => ({ id: p.id, label: p.name, c: colorKey(p) }))] as t (t.id)}
           <li>
             <button class="opt" aria-pressed={filter === t.id} onclick={() => setFilter(t.id)}>
-              {#if t.id !== 'Alle'}<span class="dot td-{t.id.toLowerCase()}" aria-hidden="true"></span>{/if}
+              {#if t.c}<span class="pdot pc-{t.c}" aria-hidden="true"></span>{/if}
               <span class="grow">{t.label}</span><span class="n">{tagCounts[t.id] || 0}</span>
             </button>
           </li>

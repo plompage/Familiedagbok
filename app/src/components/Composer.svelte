@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { ImagePlus, Camera, MapPin, X, Calendar, Check } from '@lucide/svelte';
   import Sheet from './Sheet.svelte';
-  import { TAGS } from '../lib/config.js';
+  import { people, entryPersonIds, tagFor, personsEnabled, colorKey } from '../lib/people.svelte.js';
   import { app, useApi, loadEntries, forgetUrls } from '../lib/state.svelte.js';
   import { closeOverlay } from '../lib/router.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
@@ -16,7 +16,12 @@
   const DRAFT = 'pluridiary_draft';
 
   let text = $state(entry?.text ?? (editing ? '' : localStorage.getItem(DRAFT) || ''));
-  let tag = $state(entry?.tag || 'Felles');
+  let selected = $state(entry ? [...entryPersonIds(entry)] : []);
+  const original = entry ? entryPersonIds(entry).slice().sort().join() : '';
+  function toggle(id) {
+    if (!personsEnabled()) { selected = selected[0] === id ? [] : [id]; return; } // gammel database: én merkelapp
+    selected = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
+  }
   let when = $state(toLocalInput(entry?.entry_date));
   let location = $state(entry?.location ? { ...entry.location } : null);
   let kept = $state(editing ? (entry.media || []).map((m) => ({ ...m })) : []);
@@ -30,7 +35,7 @@
   let saved = false;
 
   const dirty = $derived(editing
-    ? text !== (entry.text || '') || tag !== entry.tag || fresh.length > 0 || kept.length !== (entry.media || []).length
+    ? text !== (entry.text || '') || selected.slice().sort().join() !== original || fresh.length > 0 || kept.length !== (entry.media || []).length
     : text.trim().length > 0 || fresh.length > 0);
 
   $effect(() => {
@@ -130,7 +135,9 @@
         progress = null;
         const media = kept.map(({ url, ...rest }) => rest).concat(uploaded);
         try {
-          await api.updateEntry(entry.id, { text: text.trim(), tag, entry_date: entryDate, media, location, edit_history: history });
+          const patch = { text: text.trim(), tag: tagFor(selected), entry_date: entryDate, media, location, edit_history: history };
+          if (personsEnabled()) patch.person_ids = selected;
+          await api.updateEntry(entry.id, patch);
         } catch (err) {
           await api.removeFiles(uploaded.map((u) => u.path)).catch(() => {});
           throw err;
@@ -151,17 +158,19 @@
   }
 
   function baseRow(entryDate, media) {
-    return {
+    const row = {
       family_id: app.family.id,
       user_id: app.user.id,
       author_name: app.member.display_name,
-      tag,
+      tag: tagFor(selected),
       text: text.trim(),
       media,
       location,
       edit_history: [],
       entry_date: entryDate
     };
+    if (personsEnabled()) row.person_ids = [...selected];
+    return row;
   }
 </script>
 
@@ -174,11 +183,14 @@
   {/snippet}
 
   <fieldset class="who">
-    <legend class="label">Hvem gjelder minnet?</legend>
-    <div class="chips" role="radiogroup">
-      {#each TAGS as t}
-        <button type="button" class="chip tagchip tc-{t.id.toLowerCase()}" role="radio" aria-checked={tag === t.id} onclick={() => (tag = t.id)}>
-          {#if tag === t.id}<Check size={16} aria-hidden="true" />{/if}{t.label}
+    <legend class="label">Hvem gjelder minnet?{#if personsEnabled()} <span class="hint">Velg én eller flere</span>{/if}</legend>
+    <div class="chips">
+      <button type="button" class="chip tagchip pc-felles" aria-pressed={selected.length === 0} onclick={() => (selected = [])}>
+        {#if selected.length === 0}<Check size={16} aria-hidden="true" />{/if}Hele familien
+      </button>
+      {#each people() as p (p.id)}
+        <button type="button" class="chip tagchip pc-{colorKey(p)}" aria-pressed={selected.includes(p.id)} onclick={() => toggle(p.id)}>
+          {#if selected.includes(p.id)}<Check size={16} aria-hidden="true" />{/if}{p.name}
         </button>
       {/each}
     </div>
@@ -244,10 +256,8 @@
   .save-top { min-height: 2.5rem; padding: 0 var(--s4); }
   .who { border: none; padding: 0; margin: 0 0 var(--s3); }
   .who legend { margin-bottom: var(--s2); padding: 0; }
-  .tagchip[aria-checked='true'] { color: var(--on-tag); border-color: transparent; }
-  .tc-felles[aria-checked='true'] { background: var(--tag-felles); }
-  .tc-liv[aria-checked='true'] { background: var(--tag-liv); }
-  .tc-lara[aria-checked='true'] { background: var(--tag-lara); }
+  .tagchip[aria-pressed='true'] { color: var(--on-tag); border-color: transparent; background: var(--pc); }
+  .who .hint { font-weight: 400; margin-left: var(--s1); }
   .text {
     width: 100%; border: none; background: transparent; resize: none; outline: none;
     font-family: var(--font-entry); font-size: 1.125rem; line-height: 1.7; color: var(--text);

@@ -4,7 +4,8 @@
   import { vp } from '../lib/viewport.svelte.js';
   import { app, visibleEntries } from '../lib/state.svelte.js';
   import { openOverlay } from '../lib/router.svelte.js';
-  import { TAGS, tagLabel } from '../lib/config.js';
+  import { people, matchesPerson, entryPersons } from '../lib/people.svelte.js';
+  const whoText = (e) => { const w = entryPersons(e).map((p) => p.name); return w.length ? w.join(' og ') : 'Hele familien'; };
   import { monthKey, monthLabel, formatDateShort, isVideo, plural } from '../lib/utils.js';
 
   let filter = $state('Alle');
@@ -15,7 +16,7 @@
   const items = $derived.by(() => {
     const out = [];
     for (const e of visibleEntries()) {
-      if (filter !== 'Alle' && e.tag !== filter) continue;
+      if (!matchesPerson(e, filter)) continue;
       (e.media || []).forEach((m) => { if (m.url) out.push({ url: m.url, type: m.type, entry: e }); });
     }
     return out;
@@ -51,7 +52,7 @@
   <div class="below">
     <div class="chips scroll" role="group" aria-label="Vis bilder for">
       <button class="chip" aria-pressed={filter === 'Alle'} onclick={() => (filter = 'Alle')}>Alle</button>
-      {#each TAGS as t}<button class="chip" aria-pressed={filter === t.id} onclick={() => (filter = t.id)}>{t.label}</button>{/each}
+      {#each people() as p (p.id)}<button class="chip" aria-pressed={filter === p.id} onclick={() => (filter = p.id)}>{p.name}</button>{/each}
     </div>
   </div>
 </TopBar>
@@ -71,7 +72,7 @@
           {#each g.items as it (it.idx)}
             <li>
               <button class="cell" onclick={() => open(it.idx)}
-                      aria-label="{isVideo(it) ? 'Video' : 'Bilde'} fra {formatDateShort(it.entry.entry_date)}, {tagLabel(it.entry.tag)}">
+                      aria-label="{isVideo(it) ? 'Video' : 'Bilde'} fra {formatDateShort(it.entry.entry_date)}, {whoText(it.entry)}">
                 {#if isVideo(it)}
                   <video src="{it.url}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>
                   <span class="vid" aria-hidden="true"><Play size={14} fill="currentColor" /></span>

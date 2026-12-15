@@ -1,7 +1,7 @@
 <script>
   import { Ellipsis, MapPin, Pencil, Play } from '@lucide/svelte';
   import { formatDayMonth, formatTime, formatDate, isVideo, plural } from '../lib/utils.js';
-  import { tagLabel, tagKey } from '../lib/config.js';
+  import { entryPersons, colorKey, ageAt } from '../lib/people.svelte.js';
   import { openOverlay } from '../lib/router.svelte.js';
 
   let { entry, highlight = '' } = $props();
@@ -12,6 +12,7 @@
   const history = $derived(Array.isArray(entry.edit_history) ? entry.edit_history : []);
   const author = $derived(entry.author_name || 'Ukjent');
   const dateFull = $derived(formatDate(entry.entry_date));
+  const who = $derived(entryPersons(entry));
 
   function parts(text) {
     if (!highlight) return [{ t: text }];
@@ -42,7 +43,14 @@
       <h3 id="eh-{entry.id}" class="author">{author}</h3>
       <span class="line2">
         <time datetime={entry.entry_date} title={dateFull}>{formatDayMonth(entry.entry_date)} · {formatTime(entry.entry_date)}</time>
-        <span class="tag-badge tag-{tagKey(entry.tag)}">{tagLabel(entry.tag)}</span>
+        {#if who.length}
+          {#each who as p (p.id)}
+            {@const age = p.relation === 'barn' ? ageAt(p.birth_date, entry.entry_date) : ''}
+            <span class="pbadge pc-{colorKey(p)}">{p.name}{#if age}<span class="age">· {age}</span>{/if}</span>
+          {/each}
+        {:else}
+          <span class="pbadge pc-felles">Hele familien</span>
+        {/if}
       </span>
     </div>
     <button class="icon-btn" onclick={more} aria-label="Valg for innlegget fra {dateFull}" aria-haspopup="dialog"><Ellipsis size={22} aria-hidden="true" /></button>

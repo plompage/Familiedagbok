@@ -2,6 +2,7 @@
 import { getApi } from './api.js';
 import { toast } from './toast.svelte.js';
 import { friendlyError } from './utils.js';
+import { captureInvite, pendingInvite, clearInvite } from './invite.js';
 
 export const app = $state({
   phase: 'loading',     // loading | auth | setup | app
@@ -10,6 +11,8 @@ export const app = $state({
   family: null,
   entries: [],
   recipes: [],
+  persons: null,        // null = databasen har ikke «Min familie» ennå
+  members: [],
   entriesLoaded: false,
   recipesLoaded: false,
   hidden: {},           // id-er som er slettet, men kan angres (vises ikke)
@@ -20,9 +23,10 @@ export const app = $state({
 const urlCache = new Map();
 let api = null;
 let unsubscribe = null;
-let reloadTimer = { e: null, r: null };
+let reloadTimer = { e: null, r: null, p: null };
 
 export async function initApp() {
+  captureInvite();
   api = await getApi();
   app.demo = api.demo;
   window.addEventListener('online', () => (app.online = true));
@@ -42,8 +46,11 @@ async function onAuthenticated(user) {
   app.user = user;
   try {
     const m = await api.getMembership(user.id);
-    if (m) await enter(m);
-    else app.phase = 'setup';
+    if (m) {
+      // Allerede med i en familie: en invitasjon til en annen familie brukes ikke
+      if (pendingInvite()) { clearInvite(); if (!api.demo) toast('Du er allerede med i en familiedagbok, så invitasjonen ble ikke brukt.'); }
+      await enter(m);
+    } else app.phase = 'setup';
   } catch (err) {
     app.phase = 'auth';
     toast(friendlyError(err, 'Familieprofilen'));
@@ -54,19 +61,21 @@ export async function enter({ member, family }) {
   app.member = member;
   app.family = family;
   app.phase = 'app';
-  await Promise.all([loadEntries(), loadRecipes()]);
+  await Promise.all([loadPersons(), loadEntries(), loadRecipes()]);
   unsubscribe?.();
   // Endringer fra andre i familien hentes automatisk. Flere raske endringer samles til én oppdatering.
   unsubscribe = api.subscribe(family.id, {
     onEntries: () => { clearTimeout(reloadTimer.e); reloadTimer.e = setTimeout(loadEntries, 400); },
-    onRecipes: () => { clearTimeout(reloadTimer.r); reloadTimer.r = setTimeout(loadRecipes, 400); }
+    onRecipes: () => { clearTimeout(reloadTimer.r); reloadTimer.r = setTimeout(loadRecipes, 400); },
+    // Personer følges bare når tabellen finnes, så kanalen ikke feiler før migreringen er kjørt
+    onPersons: Array.isArray(app.persons) ? () => { clearTimeout(reloadTimer.p); reloadTimer.p = setTimeout(loadPersons, 400); } : null
   });
 }
 
 function reset() {
   unsubscribe?.();
   unsubscribe = null;
-  Object.assign(app, { phase: 'auth', user: null, member: null, family: null, entries: [], recipes: [], entriesLoaded: false, recipesLoaded: false, hidden: {} });
+  Object.assign(app, { phase: 'auth', user: null, member: null, family: null, entries: [], recipes: [], persons: null, members: [], entriesLoaded: false, recipesLoaded: false, hidden: {} });
 }
 
 export async function signOut() {
@@ -97,6 +106,20 @@ export async function loadEntries() {
   } finally {
     app.entriesLoaded = true;
   }
+}
+
+export async function loadPersons() {
+  if (!app.family) return;
+  try {
+    app.persons = await api.listPersons(app.family.id);
+  } catch (_) {
+    app.persons = null;
+  }
+}
+
+export async function loadMembers() {
+  if (!app.family) return;
+  try { app.members = await api.listMembers(app.family.id); } catch (_) {}
 }
 
 export async function loadRecipes() {

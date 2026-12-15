@@ -6,7 +6,8 @@
   import { lockScroll, unlockScroll } from '../lib/scrolllock.js';
   import { closeOverlay, navigate } from '../lib/router.svelte.js';
   import { formatDateShort, isVideo } from '../lib/utils.js';
-  import { tagLabel } from '../lib/config.js';
+  import { entryPersons } from '../lib/people.svelte.js';
+  const whoText = (e) => { const w = entryPersons(e).map((p) => p.name); return w.length ? w.join(' og ') : 'Hele familien'; };
 
   let { items = [], index = 0, showEntryLink = false } = $props();
   let i = $state(index);
@@ -94,7 +95,7 @@
   <div class="bottom">
     <button class="vbtn nav" onclick={() => go(-1)} disabled={i === 0} aria-label="Forrige"><ChevronLeft size={28} aria-hidden="true" /></button>
     <div class="cap">
-      <p class="meta">{formatDateShort(it.entry.entry_date)} · {tagLabel(it.entry.tag)} · {it.entry.author_name || ''}</p>
+      <p class="meta">{formatDateShort(it.entry.entry_date)} · {whoText(it.entry)} · {it.entry.author_name || ''}</p>
       {#if it.entry.text}<p class="txt">{it.entry.text}</p>{/if}
       {#if showEntryLink}<button class="entrylink" onclick={toEntry}><BookOpen size={16} aria-hidden="true" /> Vis innlegget</button>{/if}
     </div>

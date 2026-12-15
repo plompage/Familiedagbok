@@ -23,7 +23,7 @@
     bottom: calc(var(--nav-h) + 5.25rem + env(safe-area-inset-bottom));
     display: flex; justify-content: center; padding: 0 var(--s3);
   }
-  :global(body.sheet-open) .toast-region { bottom: auto; top: calc(4.5rem + env(safe-area-inset-top)); }
+  :global(body.sheet-open) .toast-region { bottom: calc(6rem + env(safe-area-inset-bottom)); }
   @media (min-width: 52rem) { .toast-region { bottom: var(--s5); } }
   .toast {
     pointer-events: auto; display: flex; align-items: center; gap: var(--s2);

@@ -3,7 +3,7 @@
   import TopBar from '../components/TopBar.svelte';
   import { visibleEntries } from '../lib/state.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
-  import { TAGS } from '../lib/config.js';
+  import { people, matchesPerson, entryPersons } from '../lib/people.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
   import { plural, friendlyError } from '../lib/utils.js';
 
@@ -16,17 +16,18 @@
   let progress = $state(0);
 
   const selection = $derived(visibleEntries().slice().reverse().filter((e) =>
-    (tag === 'Alle' || e.tag === tag) &&
+    matchesPerson(e, tag) &&
     (!from || e.entry_date >= from + 'T00:00:00') &&
     (!to || e.entry_date <= to + 'T23:59:59')));
   const imgCount = $derived(selection.reduce((s, e) => s + (e.media || []).filter((m) => m.type?.startsWith('image/')).length, 0));
 
+  const whoShort = (e) => { const w = entryPersons(e).map((p) => p.name); return w.length ? w.join(' og ') : 'Felles'; };
   async function make() {
     if (!selection.length) { toast('Det finnes ingen minner i perioden du har valgt.'); return; }
     busy = true; progress = 0;
     try {
       const { buildPdf } = await import('../lib/pdf.js');
-      await buildPdf({ entries: selection, title: title.trim() || 'Familiedagboken', from, to, onProgress: (p) => (progress = p) });
+      await buildPdf({ entries: selection.map((e) => ({ ...e, tag: whoShort(e) })), title: title.trim() || 'Familiedagboken', from, to, onProgress: (p) => (progress = p) });
       toast('PDF-boken er lastet ned');
     } catch (err) {
       toast(friendlyError(err, 'PDF-boken'));
@@ -47,7 +48,8 @@
       <label for="p-tag">Hvem skal boken handle om?</label>
       <select id="p-tag" class="select" bind:value={tag}>
         <option value="Alle">Alle minner</option>
-        {#each TAGS as t}<option value={t.id}>{t.label}</option>{/each}
+        <option value="Felles">Hele familien (felles minner)</option>
+        {#each people() as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
       </select>
     </div>
     <div class="field"><label for="p-title">Tittel på forsiden</label><input id="p-title" class="input" bind:value={title} /></div>

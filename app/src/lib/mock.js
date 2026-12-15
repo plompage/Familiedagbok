@@ -47,7 +47,14 @@ function seed() {
     { id: uid(), title: 'Fiskesuppe for hele familien', category: 'Middag', prep_time: '40 min', servings: '4 porsjoner', source: 'NRK Mat', ingredients: ['400 g torsk', '200 g laks', '2 gulrøtter', '1 purre', '1 l fiskekraft', '2 dl matfløte', '1 ss smør (15 ml)'], steps: ['Kutt alle grønnsakene først.', 'Fres purre og gulrot i smør.', 'Tilsett kraft og la det småkoke i 10 min.', 'Ha i fløte og fisk i terninger, og la trekke i 5 min.'], notes: null, is_favorite: false, author_name: 'Erik', created_at: new Date(now - 20 * 86400000).toISOString(), image_path: null },
     { id: uid(), title: 'Havregrøt med eple', category: 'Frokost & Lunsj', prep_time: '10 min', servings: '2 porsjoner', source: null, ingredients: ['2 dl havregryn', '4 dl melk', '1 eple', '1 ts kanel (5 ml)'], steps: ['Kok opp melk og havregryn under omrøring.', 'Riv eplet og rør det inn sammen med kanel.'], notes: 'Liv liker den med litt rosiner.', is_favorite: true, author_name: 'Erik', created_at: new Date(now - 30 * 86400000).toISOString(), image_path: null }
   ];
-  return { entries, recipes };
+  const persons = [
+    { id: 'p-erik', family_id: 'demo-family', name: 'Erik', relation: 'meg', birth_date: null, birth_precision: 'month', color: 'felles', portion: 1, user_id: 'u1', sort_order: 1, archived: false },
+    { id: 'p-mia', family_id: 'demo-family', name: 'Mia', relation: 'partner', birth_date: null, birth_precision: 'month', color: 'blue', portion: 1, user_id: 'u2', sort_order: 2, archived: false },
+    { id: 'p-liv', family_id: 'demo-family', name: 'Liv', relation: 'barn', birth_date: '2024-03-01', birth_precision: 'month', color: 'liv', portion: 0.5, user_id: null, sort_order: 10, archived: false },
+    { id: 'p-lara', family_id: 'demo-family', name: 'Lara', relation: 'barn', birth_date: '2026-01-01', birth_precision: 'month', color: 'lara', portion: 0.3, user_id: null, sort_order: 11, archived: false }
+  ];
+  entries.forEach((e, i) => { e.person_ids = e.tag === 'Liv' ? ['p-liv'] : e.tag === 'Lara' ? ['p-lara'] : i === 3 ? ['p-liv', 'p-lara'] : []; });
+  return { entries, recipes, persons };
 }
 
 export function createMockApi() {
@@ -55,6 +62,8 @@ export function createMockApi() {
   let user = { id: 'u1', email: 'erik@eksempel.no', user_metadata: { display_name: 'Erik' } };
   const family = { id: 'demo-family', name: 'Familien Duhamel', invite_code: 'DEMO42' };
   const member = { id: 'm1', family_id: family.id, user_id: 'u1', display_name: 'Erik', role: 'admin' };
+  const members = [member, { id: 'm2', family_id: family.id, user_id: 'u2', display_name: 'Mia', role: 'member', joined_at: '2025-05-02T10:00:00Z' }];
+  let invitations = [];
   const files = new Map();
   let authCb = null;
   const listeners = new Set();
@@ -73,6 +82,18 @@ export function createMockApi() {
     async createFamily() { return { member, family }; },
     async joinFamily() { return { member, family }; },
     async listEntries() { await wait(500); return db.entries.map((e) => ({ ...e, media: e.media.map((m) => ({ ...m })) })).sort((a, b) => b.entry_date.localeCompare(a.entry_date)); },
+    // ?demo&gammeldb etterligner databasen før migreringen
+    async listPersons() { await wait(150); return new URLSearchParams(location.search).has('gammeldb') ? null : db.persons.map((p) => ({ ...p })); },
+    async insertPerson(row) { await wait(); const p = { ...row, id: uid(), archived: false, sort_order: row.sort_order ?? 20 }; db.persons.push(p); listeners.forEach((l) => l.onPersons?.()); return p; },
+    async updatePerson(id, patch) { await wait(); Object.assign(db.persons.find((p) => p.id === id) || {}, patch); listeners.forEach((l) => l.onPersons?.()); },
+    async listMembers() { await wait(100); return members.map((m) => ({ ...m })); },
+    async updateMember(id, patch) { await wait(); Object.assign(members.find((m) => m.id === id) || {}, patch); },
+    async removeMember(id) { await wait(); const i = members.findIndex((m) => m.id === id); if (i >= 0) members.splice(i, 1); },
+    async listInvitations() { return invitations.map((i) => ({ ...i })); },
+    async createInvitation(_f, personId) { await wait(); const inv = { id: uid(), person_id: personId, role: 'member', token: uid() + uid() + uid(), expires_at: new Date(Date.now() + 14 * 864e5).toISOString(), created_at: new Date().toISOString() }; invitations.unshift(inv); return inv; },
+    async deleteInvitation(id) { invitations = invitations.filter((i) => i.id !== id); },
+    async acceptInvitation() { await wait(); return { member, family }; },
+    async newInviteCode() { await wait(); family.invite_code = uid().slice(0, 8).toUpperCase(); return family.invite_code; },
     async listRecipes() { await wait(300); return db.recipes.map((r) => ({ ...r })); },
     async signUrls(paths) {
       const out = new Map();

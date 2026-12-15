@@ -4,6 +4,8 @@
   import { app, signOut } from '../lib/state.svelte.js';
   import { navigate } from '../lib/router.svelte.js';
   import { toast } from '../lib/toast.svelte.js';
+  import { people, personsEnabled } from '../lib/people.svelte.js';
+  import { plural } from '../lib/utils.js';
 
   const code = $derived(app.family?.invite_code || '');
   const canShare = typeof navigator !== 'undefined' && !!navigator.share;
@@ -32,18 +34,15 @@
   </section>
 
   <h2 class="section-title">Familie</h2>
-  <div class="card">
-    <div class="list-row static">
-      <Users size={22} aria-hidden="true" />
-      <span class="grow">Familiekode<span class="sub">Gi koden til den som skal bli med i dagboken</span></span>
-      <span class="code">{code}</span>
-    </div>
-    <div class="codeacts">
-      <button class="btn btn-secondary" onclick={copy}><Copy size={18} aria-hidden="true" /> Kopier</button>
-      {#if canShare}<button class="btn btn-secondary" onclick={share}><Share size={18} aria-hidden="true" /> Send invitasjon</button>{/if}
-    </div>
-    <p class="hint soon">«Min familie» med personer, roller og deling kommer i neste versjon.</p>
-  </div>
+  <ul class="card list">
+    <li>
+      <button class="list-row" onclick={() => navigate('meg/familie')}>
+        <Users size={22} aria-hidden="true" />
+        <span class="grow">Min familie<span class="sub">{personsEnabled() ? plural(people().length, 'person', 'personer') + ' · ' : ''}Familiekode, invitasjoner og roller</span></span>
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </li>
+  </ul>
 
   </div>
  <div class="col">

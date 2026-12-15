@@ -1,6 +1,8 @@
 <script>
   import { app, useApi, enter, signOut } from '../lib/state.svelte.js';
   import { translateAuthError, friendlyError, capitalize } from '../lib/utils.js';
+  import { pendingInvite, clearInvite } from '../lib/invite.js';
+  const invite = pendingInvite();
 
   let mode = $state('login'); // login | register
   let email = $state('');
@@ -58,6 +60,15 @@
     catch (err) { say(friendlyError(err, 'Familien')); }
     finally { busy = false; }
   }
+  async function acceptInvite() {
+    say('');
+    if (!displayName.trim()) return say('Skriv inn navnet ditt.');
+    busy = true;
+    try { const r = await useApi().acceptInvitation(invite, displayName.trim()); clearInvite(); await enter(r); }
+    catch (err) { say(err.message || friendlyError(err)); }
+    finally { busy = false; }
+  }
+  function skipInvite() { clearInvite(); location.reload(); }
   async function join() {
     say('');
     if (!displayName.trim()) return say('Skriv inn navnet ditt.');
@@ -75,6 +86,9 @@
     <h1>PluriDiary</h1>
     <p class="lead">Familiens felles dagbok, album og oppskrifter</p>
 
+    {#if invite}
+      <p class="invited" role="note">Du er invitert til en familiedagbok. {app.phase === 'auth' ? 'Logg inn eller lag en konto for å bli med.' : ''}</p>
+    {/if}
     {#if app.phase === 'auth'}
       <div class="seg" role="group" aria-label="Velg">
         <button type="button" aria-pressed={mode === 'login'} onclick={() => { mode = 'login'; say(''); }}>Logg inn</button>
@@ -109,6 +123,17 @@
           </div>
         {/if}
       </form>
+    {:else if invite}
+      <h2 class="h2">Bli med i familien</h2>
+      <div class="form">
+        <div class="field">
+          <label for="i-name">Navnet ditt, slik familien ser det</label>
+          <input id="i-name" class="input" bind:value={displayName} />
+        </div>
+        <button class="btn btn-primary btn-block" onclick={acceptInvite} disabled={busy}>{#if busy}<span class="spinner" aria-hidden="true"></span>{/if}Bli med</button>
+        <button class="link-btn" onclick={skipInvite}>Jeg vil heller lage min egen familie</button>
+        <button class="link-btn" onclick={signOut}>Logg ut</button>
+      </div>
     {:else}
       <h2 class="h2">Sett opp familiedagboken</h2>
       <div class="form">
@@ -149,6 +174,7 @@
   .alt { display: flex; flex-direction: column; align-items: center; }
   .or { text-align: center; color: var(--text-3); font-size: var(--fs-s); margin-top: var(--s2); }
   .code { text-transform: uppercase; letter-spacing: 0.2em; font-family: ui-monospace, monospace; }
+  .invited { background: var(--accent-soft); color: var(--on-accent-soft); border-radius: var(--radius-s); padding: var(--s3); margin-bottom: var(--s4); font-weight: 600; font-size: var(--fs-s); }
   .msg { margin-top: var(--s3); font-size: var(--fs-s); }
   .msg:empty { display: none; }
   .msg.error { color: var(--danger); }

@@ -18,6 +18,9 @@
   import PdfBook from './views/PdfBook.svelte';
   import ImportTools from './views/ImportTools.svelte';
   import Help from './views/Help.svelte';
+  import Family from './views/Family.svelte';
+  import PersonEditor from './components/PersonEditor.svelte';
+  import Confirm from './components/Confirm.svelte';
   import Composer from './components/Composer.svelte';
   import EntryActions from './components/EntryActions.svelte';
   import HistorySheet from './components/HistorySheet.svelte';
@@ -28,13 +31,13 @@
 
   const OVERLAYS = {
     composer: Composer, 'entry-actions': EntryActions, history: HistorySheet, viewer: Viewer,
-    recipe: RecipeReader, 'recipe-edit': RecipeEditor, 'recipe-new': RecipeNew
+    recipe: RecipeReader, 'recipe-edit': RecipeEditor, 'recipe-new': RecipeNew, person: PersonEditor, confirm: Confirm
   };
   const PAGES = {
     dagbok: Diary, album: Album, kokebok: Recipes, meg: Me,
-    'meg/innstillinger': Settings, 'meg/pdf': PdfBook, 'meg/import': ImportTools, 'meg/hjelp': Help
+    'meg/innstillinger': Settings, 'meg/pdf': PdfBook, 'meg/import': ImportTools, 'meg/hjelp': Help, 'meg/familie': Family
   };
-  const TITLES = { dagbok: 'Dagbok', album: 'Album', kokebok: 'Kokebok', meg: 'Meg', 'meg/innstillinger': 'Innstillinger', 'meg/pdf': 'PDF-minnebok', 'meg/import': 'Import', 'meg/hjelp': 'Hjelp' };
+  const TITLES = { dagbok: 'Dagbok', album: 'Album', kokebok: 'Kokebok', meg: 'Meg', 'meg/innstillinger': 'Innstillinger', 'meg/pdf': 'PDF-minnebok', 'meg/import': 'Import', 'meg/hjelp': 'Hjelp', 'meg/familie': 'Min familie' };
   const Page = $derived(PAGES[route.path] || Diary);
 
   // Sidetittel og fokus ved sidebytte, så skjermlesere får med seg hvor man er
