@@ -1,17 +1,20 @@
-// PluriDiary service worker — gjør appen installerbar og gir enkel offline-start.
-// Data fra Supabase hentes alltid fra nettet og caches aldri her.
-const CACHE = 'pluridiary-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+// PluriDiary – service worker.
+// Sider: nett først (alltid nyeste versjon), mellomlager som reserve uten nett.
+// Filer med versjonsnummer i navnet (assets/): mellomlager først, de endres aldri.
+// Data fra Supabase går alltid rett til nettet og lagres aldri her.
+const CACHE = 'pluridiary-v4';
+// Bare selve appen håndteres; /gammel/ og /beta/ går rett til nettet
+const ROOT = new URL('./', self.location).pathname;
+const isApp = (p) => p === ROOT || p === ROOT + 'index.html' || p.startsWith(ROOT + 'assets/') || p.startsWith(ROOT + 'icons/');
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pluridiary') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -20,10 +23,9 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Supabase, fonter, CDN: rett til nettet
-  if (url.pathname.includes('/beta/')) return;     // den nye versjonen har sin egen service worker
+  if (url.origin !== self.location.origin) return;
+  if (!isApp(url.pathname)) return;
 
-  // Sider: nett først (alltid nyeste versjon), cache som reserve uten nett
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
@@ -33,6 +35,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Ikoner/manifest: cache først
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && (url.pathname.includes('/assets/') || url.pathname.includes('/icons/'))) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return res;
+    }))
+  );
 });

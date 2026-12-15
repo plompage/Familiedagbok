@@ -1,10 +1,11 @@
-# PluriDiary 2.0 (beta)
+# PluriDiary 2.0
 
 Ny versjon av familiedagboken, bygd med Vite og Svelte 5.
 
 - Kildekoden ligger her i `app/`.
-- `npm install` og `npm run build` bygger appen til `../beta/`, som GitHub Pages serverer på `/Familiedagbok/beta/`.
-- Den gamle appen (`index.html` i roten) er urørt og bruker samme Supabase-database.
+- `npm install` og deretter `./deploy.sh` bygger appen og legger den i roten av repoet, som GitHub Pages serverer.
+- Den gamle appen ligger som reserve i `/gammel/` og bruker samme Supabase-database.
+- `/beta/` sender videre til hovedadressen.
 - Legg til `?demo` i adressen for å se appen med eksempeldata uten å røre den ekte databasen.
 
 Struktur:

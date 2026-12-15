@@ -1,8 +1,11 @@
-// PluriDiary beta – service worker.
+// PluriDiary – service worker.
 // Sider: nett først (alltid nyeste versjon), mellomlager som reserve uten nett.
 // Filer med versjonsnummer i navnet (assets/): mellomlager først, de endres aldri.
 // Data fra Supabase går alltid rett til nettet og lagres aldri her.
-const CACHE = 'pluridiary-beta-v1';
+const CACHE = 'pluridiary-v4';
+// Bare selve appen håndteres; /gammel/ og /beta/ går rett til nettet
+const ROOT = new URL('./', self.location).pathname;
+const isApp = (p) => p === ROOT || p === ROOT + 'index.html' || p.startsWith(ROOT + 'assets/') || p.startsWith(ROOT + 'icons/');
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));
@@ -11,7 +14,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pluridiary-beta') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pluridiary') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -21,6 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (!isApp(url.pathname)) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(

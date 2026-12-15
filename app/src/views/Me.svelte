@@ -15,7 +15,7 @@
   function share() {
     navigator.share({ title: 'Bli med i familiedagboken vår', text: `Last ned PluriDiary og bli med i «${app.family.name}» med familiekoden ${code}.`, url: location.origin + location.pathname }).catch(() => {});
   }
-  const oldApp = new URL('../', location.href).href;
+  const oldApp = new URL('gammel/', location.origin + location.pathname).href;
 </script>
 
 <TopBar wide title="Meg" />
@@ -61,7 +61,7 @@
   </ul>
 
   <button class="btn btn-ghost logout" onclick={signOut}><LogOut size={20} aria-hidden="true" /> Logg ut</button>
-  <p class="ver">PluriDiary 2.0 beta</p>
+  <p class="ver">PluriDiary 2.0</p>
  </div>
 </div>
 
