@@ -1,5 +1,7 @@
 <script>
-  import { Search, X, Plus } from '@lucide/svelte';
+  import { tick } from 'svelte';
+  import { Search, X, Plus, ImagePlus } from '@lucide/svelte';
+  import { vp } from '../lib/viewport.svelte.js';
   import TopBar from '../components/TopBar.svelte';
   import EntryCard from '../components/EntryCard.svelte';
   import Fab from '../components/Fab.svelte';
@@ -52,8 +54,44 @@
   $effect(() => { if (searchInput) searchInput.focus(); });
   function closeSearch() { searchOpen = false; query = ''; }
   function setFilter(f) { filter = f; limit = PAGE; }
+
+  // PC: måneder å hoppe til, nylige bilder og antall per person
+  const months = $derived.by(() => {
+    const out = [];
+    for (const e of filtered) {
+      const k = monthKey(e.entry_date);
+      if (!out.length || out[out.length - 1].key !== k) out.push({ key: k, label: monthLabel(e.entry_date), n: 0 });
+      out[out.length - 1].n++;
+    }
+    return out;
+  });
+  const tagCounts = $derived.by(() => {
+    const c = { Alle: 0 };
+    for (const e of visibleEntries()) { c.Alle++; c[e.tag] = (c[e.tag] || 0) + 1; }
+    return c;
+  });
+  const recentMedia = $derived.by(() => {
+    const out = [];
+    for (const e of filtered) {
+      for (const m of e.media || []) if (m.url && !m.type?.startsWith('video/')) out.push({ url: m.url, type: m.type, entry: e });
+      if (out.length >= 9) break;
+    }
+    return out.slice(0, 9);
+  });
+  async function jump(key) {
+    const idx = filtered.findIndex((e) => monthKey(e.entry_date) === key);
+    if (idx < 0) return;
+    if (idx >= limit) { limit = idx + PAGE; await tick(); }
+    const el = document.getElementById('m-' + key);
+    el?.scrollIntoView({ block: 'start' });
+    el?.focus({ preventScroll: true });
+  }
+  const firstName = $derived((app.member?.display_name || '').split(' ')[0]);
 </script>
 
+{#if vp.desktop}
+<TopBar title={app.family?.name || 'Dagbok'} subtitle={app.entriesLoaded ? plural(visibleEntries().length, 'minne', 'minner') : ''} wide />
+{:else}
 <TopBar title={app.family?.name || 'Dagbok'} subtitle={app.entriesLoaded ? plural(visibleEntries().length, 'minne', 'minner') : ''}>
   {#snippet actions()}
     {#if !searchOpen}
@@ -78,8 +116,18 @@
     </div>
   </div>
 </TopBar>
+{/if}
 
-<div class="page">
+<div class="page" class:desk={vp.desktop}>
+ <div class:layout={vp.desktop}>
+ <div class="feed">
+  {#if vp.desktop}
+    <div class="card prompt">
+      <span class="pav" aria-hidden="true">{firstName[0]?.toUpperCase() || '?'}</span>
+      <button class="ask" onclick={() => openOverlay('composer')}>Hva har skjedd i dag{firstName ? ', ' + firstName : ''}?</button>
+      <button class="btn btn-secondary" onclick={() => openOverlay('composer')} aria-label="Nytt minne med bilder"><ImagePlus size={20} aria-hidden="true" /> Bilder</button>
+    </div>
+  {/if}
   <p class="sr-only" aria-live="polite">{app.entriesLoaded && (q || filter !== 'Alle') ? plural(filtered.length, 'treff', 'treff') : ''}</p>
 
   {#if !app.entriesLoaded}
@@ -101,7 +149,7 @@
   {:else}
     {#each groups as g (g.key)}
       <section aria-labelledby="m-{g.key}">
-        <h2 class="month" id="m-{g.key}">{g.label}</h2>
+        <h2 class="month" id="m-{g.key}" tabindex="-1">{g.label}</h2>
         <div class="list-col">
           {#each g.items as e (e.id)}
             <div class:pending={e.pending}>
@@ -117,9 +165,58 @@
       <button class="btn btn-secondary more" onclick={() => (limit += PAGE)}>Vis flere minner</button>
     {/if}
   {/if}
+ </div>
+
+ {#if vp.desktop}
+  <aside class="rail" aria-label="Søk og oversikt">
+    <div class="search rs">
+      <Search size={20} aria-hidden="true" />
+      <label for="diary-search-d" class="sr-only">Søk i minner, steder eller forfatter</label>
+      <input id="diary-search-d" type="search" bind:value={query} placeholder="Søk i minner" />
+      {#if query}<button class="icon-btn" onclick={() => (query = '')} aria-label="Tøm søket"><X size={18} aria-hidden="true" /></button>{/if}
+    </div>
+
+    <section class="card box" aria-labelledby="r-who">
+      <h2 class="rh" id="r-who">Vis minner for</h2>
+      <ul class="opts">
+        {#each [{ id: 'Alle', label: 'Alle' }, ...TAGS] as t}
+          <li>
+            <button class="opt" aria-pressed={filter === t.id} onclick={() => setFilter(t.id)}>
+              {#if t.id !== 'Alle'}<span class="dot td-{t.id.toLowerCase()}" aria-hidden="true"></span>{/if}
+              <span class="grow">{t.label}</span><span class="n">{tagCounts[t.id] || 0}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </section>
+
+    {#if months.length}
+      <section class="card box" aria-labelledby="r-months">
+        <h2 class="rh" id="r-months">Gå til måned</h2>
+        <ul class="opts months">
+          {#each months as m (m.key)}
+            <li><button class="opt" onclick={() => jump(m.key)}><span class="grow">{m.label}</span><span class="n">{m.n}</span></button></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if recentMedia.length}
+      <section class="card box" aria-labelledby="r-pics">
+        <h2 class="rh" id="r-pics">Nylige bilder</h2>
+        <ul class="pics">
+          {#each recentMedia as m, i}
+            <li><button onclick={() => openOverlay('viewer', { items: recentMedia, index: i, showEntryLink: true })} aria-label="Vis bilde {i + 1} av {recentMedia.length}"><img src={m.url} alt="" loading="lazy" /></button></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+  </aside>
+ {/if}
+ </div>
 </div>
 
-<Fab label="Nytt minne" icon={Plus} onclick={() => openOverlay('composer')} />
+{#if !vp.desktop}<Fab label="Nytt minne" icon={Plus} onclick={() => openOverlay('composer')} />{/if}
 
 <style>
   .search { display: flex; align-items: center; gap: var(--s2); background: var(--surface); border: 1.5px solid var(--border); border-radius: 999px; padding-left: var(--s3); margin-bottom: var(--s2); color: var(--text-3); }
@@ -138,4 +235,30 @@
   .sk { padding: var(--s4); margin-bottom: var(--s3); }
   .sentinel { height: 1px; }
   .more { display: flex; margin: var(--s4) auto; }
+  .month:focus { outline: none; }
+  .month:focus-visible { outline: 3px solid var(--focus); }
+
+  /* PC-oppsett */
+  .layout { display: grid; grid-template-columns: minmax(0, 50rem) 19rem; gap: var(--s6); justify-content: space-between; align-items: start; }
+  .layout .feed { min-width: 0; }
+  .layout .month { top: calc(var(--topbar-h, 5rem)); }
+  .prompt { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); margin-bottom: var(--s2); }
+  .pav { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--accent-soft); color: var(--on-accent-soft); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .ask { flex: 1; text-align: left; min-height: var(--tap); border: 1.5px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text-3); padding: 0 var(--s4); cursor: text; font-family: var(--font-entry); font-size: var(--fs-m); }
+  .ask:hover { border-color: var(--border-strong); color: var(--text-2); }
+  .rail { position: sticky; top: calc(var(--topbar-h, 5rem) + var(--s4)); display: flex; flex-direction: column; gap: var(--s3); max-height: calc(100dvh - var(--topbar-h, 5rem) - 2rem); overflow-y: auto; padding-bottom: var(--s2); }
+  .rs { margin: 0; background: var(--surface); }
+  .box { padding: var(--s3); box-shadow: none; }
+  .rh { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin: 0 var(--s2) var(--s2); }
+  .opts { list-style: none; margin: 0; padding: 0; }
+  .opt { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 2.5rem; padding: 0 var(--s2); border: none; border-radius: var(--radius-s); background: none; color: var(--text-2); cursor: pointer; font-size: var(--fs-s); text-align: left; }
+  .opt:hover { background: var(--surface-2); color: var(--text); }
+  .opt[aria-pressed='true'] { background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 700; }
+  .opt .grow { flex: 1; }
+  .opt .n { font-size: var(--fs-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .opt[aria-pressed='true'] .n { color: inherit; }
+  .months { max-height: 15rem; overflow-y: auto; }
+  .pics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .pics button { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: none; border-radius: 6px; overflow: hidden; cursor: zoom-in; background: var(--surface-2); }
+  .pics img { width: 100%; height: 100%; object-fit: cover; }
 </style>

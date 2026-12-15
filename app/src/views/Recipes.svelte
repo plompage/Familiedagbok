@@ -1,6 +1,8 @@
 <script>
   import { Search, X, Plus, Heart, Clock, Utensils } from '@lucide/svelte';
   import TopBar from '../components/TopBar.svelte';
+  import RecipeDetail from '../components/RecipeDetail.svelte';
+  import { vp } from '../lib/viewport.svelte.js';
   import Fab from '../components/Fab.svelte';
   import { app, visibleRecipes, useApi, loadRecipes } from '../lib/state.svelte.js';
   import { openOverlay } from '../lib/router.svelte.js';
@@ -35,12 +37,23 @@
     try { await useApi().updateRecipe(r.id, { is_favorite: !was }); }
     catch (err) { r.is_favorite = was; toast(friendlyError(err, 'Favoritten')); }
   }
+  // PC: valgt oppskrift vises til høyre
+  let selected = $state(null);
+  const current = $derived(list.find((r) => r.id === selected) ? selected : list[0]?.id || null);
+  function pick(r) {
+    if (vp.desktop) { selected = r.id; document.getElementById('recipe-title')?.focus({ preventScroll: true }); }
+    else openOverlay('recipe', { id: r.id });
+  }
+  function removed(id) {
+    const i = list.findIndex((r) => r.id === id);
+    selected = list[i + 1]?.id || list[i - 1]?.id || null;
+  }
   function openSearch() { searchOpen = true; }
   $effect(() => { if (searchInput) searchInput.focus(); });
   function closeSearch() { searchOpen = false; query = ''; }
 </script>
 
-<TopBar title="Kokebok" subtitle={app.recipesLoaded ? plural(visibleRecipes().length, 'oppskrift', 'oppskrifter') : ''}>
+<TopBar wide full title="Kokebok" subtitle={app.recipesLoaded ? plural(visibleRecipes().length, 'oppskrift', 'oppskrifter') : ''}>
   {#snippet actions()}
     {#if !searchOpen}<button class="icon-btn" onclick={openSearch} aria-label="Søk i oppskrifter"><Search size={22} aria-hidden="true" /></button>{/if}
   {/snippet}
@@ -61,7 +74,8 @@
   </div>
 </TopBar>
 
-<div class="page">
+<div class="page" class:split={vp.desktop}>
+ <div class="master">
   <p class="sr-only" aria-live="polite">{q || filter !== 'Alle' ? plural(list.length, 'treff', 'treff') : ''}</p>
   {#if !app.recipesLoaded}
     {#each [0, 1, 2] as _}<div class="card sk"><div class="skeleton" style="width:60%;height:1.1rem"></div><div class="skeleton" style="width:40%;height:.9rem;margin-top:.6rem"></div></div>{/each}
@@ -73,8 +87,8 @@
   {:else}
     <ul class="recipes">
       {#each list as r (r.id)}
-        <li class="card rec">
-          <button class="open" onclick={() => openOverlay('recipe', { id: r.id })}>
+        <li class="card rec" class:sel={vp.desktop && current === r.id}>
+          <button class="open" onclick={() => pick(r)} aria-current={vp.desktop && current === r.id ? 'true' : undefined}>
             <span class="title">{r.title}</span>
             <span class="meta">
               <span class="cat">{r.category || 'Middag'}</span>
@@ -90,9 +104,19 @@
       {/each}
     </ul>
   {/if}
+ </div>
+ {#if vp.desktop}
+  <section class="detail card" aria-label="Oppskrift">
+    {#if current}
+      {#key current}<RecipeDetail id={current} embedded onremoved={removed} />{/key}
+    {:else if app.recipesLoaded}
+      <div class="empty"><h3>Velg en oppskrift</h3><p>Den vises her.</p></div>
+    {/if}
+  </section>
+ {/if}
 </div>
 
-<Fab label="Ny oppskrift" icon={Plus} onclick={() => openOverlay('recipe-new')} />
+{#if !vp.desktop}<Fab label="Ny oppskrift" icon={Plus} onclick={() => openOverlay('recipe-new')} />{/if}
 
 <style>
   .search { display: flex; align-items: center; gap: var(--s2); background: var(--surface); border: 1.5px solid var(--border); border-radius: 999px; padding-left: var(--s3); margin-bottom: var(--s2); color: var(--text-3); }
@@ -109,4 +133,13 @@
   .heart { margin: var(--s2); color: var(--text-3); }
   .heart.on { color: var(--danger); }
   .sk { padding: var(--s4); margin-top: var(--s3); }
+  /* PC: liste til venstre, oppskrift til høyre */
+  .split { max-width: none; display: grid; grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr); gap: var(--s5); align-items: start; padding: var(--s4) var(--s6) var(--s6); }
+  .split .master { position: sticky; top: calc(var(--topbar-h, 7rem) + var(--s4)); max-height: calc(100dvh - var(--topbar-h, 7rem) - 2rem); overflow-y: auto; padding: 2px; }
+  .split .recipes { margin-top: 0; gap: var(--s2); }
+  .split .open { padding: var(--s3) var(--s4); }
+  .split .title { font-size: var(--fs-m); }
+  .rec.sel { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
+  .rec.sel { background: var(--accent-soft); }
+  .detail { min-height: 60vh; min-width: 0; }
 </style>

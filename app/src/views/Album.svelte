@@ -1,6 +1,7 @@
 <script>
   import { Play, Grid3x3, Grid2x2 } from '@lucide/svelte';
   import TopBar from '../components/TopBar.svelte';
+  import { vp } from '../lib/viewport.svelte.js';
   import { app, visibleEntries } from '../lib/state.svelte.js';
   import { openOverlay } from '../lib/router.svelte.js';
   import { TAGS, tagLabel } from '../lib/config.js';
@@ -41,7 +42,7 @@
   const open = (idx) => openOverlay('viewer', { items, index: idx, showEntryLink: true });
 </script>
 
-<TopBar title="Album" subtitle={app.entriesLoaded ? `${plural(counts.img, 'bilde', 'bilder')}${counts.vid ? ' · ' + plural(counts.vid, 'video', 'videoer') : ''}` : ''}>
+<TopBar wide full title="Album" subtitle={app.entriesLoaded ? `${plural(counts.img, 'bilde', 'bilder')}${counts.vid ? ' · ' + plural(counts.vid, 'video', 'videoer') : ''}` : ''}>
   {#snippet actions()}
     <button class="icon-btn" onclick={() => setCols(cols === 3 ? 5 : cols === 5 ? 2 : 3)} aria-label="Endre størrelse på bildene, nå {cols} per rad">
       {#if cols >= 4}<Grid3x3 size={22} aria-hidden="true" />{:else}<Grid2x2 size={22} aria-hidden="true" />{/if}
@@ -55,9 +56,9 @@
   </div>
 </TopBar>
 
-<div class="page wide">
+<div class="page wide" class:desk-full={vp.desktop}>
   {#if !app.entriesLoaded}
-    <div class="grid" style="--cols:{cols}" aria-busy="true" aria-label="Laster bilder">
+    <div class="grid" style="--cols:{cols}; --cell:{cols === 2 ? 22 : cols === 3 ? 14 : 9.5}rem" aria-busy="true" aria-label="Laster bilder">
       {#each Array(12) as _}<div class="cell skeleton"></div>{/each}
     </div>
   {:else if !items.length}
@@ -66,7 +67,7 @@
     {#each groups as g (g.key)}
       <section aria-labelledby="am-{g.key}">
         <h2 class="month" id="am-{g.key}">{g.label}</h2>
-        <ul class="grid" style="--cols:{cols}">
+        <ul class="grid" style="--cols:{cols}; --cell:{cols === 2 ? 22 : cols === 3 ? 14 : 9.5}rem">
           {#each g.items as it (it.idx)}
             <li>
               <button class="cell" onclick={() => open(it.idx)}
@@ -94,4 +95,11 @@
   .cell img, .cell video { width: 100%; height: 100%; object-fit: cover; }
   .vid { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,.6); color: #fff; border-radius: 999px; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; }
   .cell:focus-visible { outline-offset: -3px; z-index: 1; }
+  @media (min-width: 64rem) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr)); gap: 6px; }
+    .cell { border-radius: 6px; }
+    .cell img { transition: transform 300ms ease; }
+    .cell:hover img { transform: scale(1.04); }
+    .month { top: var(--topbar-h, 7rem); font-size: var(--fs-m); padding-top: var(--s4); }
+  }
 </style>

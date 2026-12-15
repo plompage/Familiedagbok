@@ -11,10 +11,11 @@
   function reset() { resetSettings(); toast('Innstillingene er satt tilbake til standard'); }
 </script>
 
-<TopBar title="Innstillinger" back={() => navigate('meg')} />
+<TopBar wide title="Innstillinger" back={() => navigate('meg')} />
 
-<div class="page">
-  <h2 class="section-title" id="h-vis">Visning</h2>
+<div class="page setpage">
+ <div class="col">
+  <h2 class="section-title first" id="h-vis">Visning</h2>
   <div class="card group" role="group" aria-labelledby="h-vis">
     <fieldset class="row">
       <legend>Tema</legend>
@@ -55,7 +56,9 @@
     </fieldset>
   </div>
 
-  <h2 class="section-title" id="h-tilg">Tilgjengelighet</h2>
+  </div>
+ <div class="col">
+  <h2 class="section-title first" id="h-tilg">Tilgjengelighet</h2>
   <div class="card group" role="group" aria-labelledby="h-tilg">
     <label class="row toggle">
       <span class="grow">Høy kontrast<span class="sub">Tydeligere tekst og kanter</span></span>
@@ -102,6 +105,7 @@
 
   <p class="hint note">Innstillingene lagres på denne enheten. I neste versjon følger de med kontoen din.</p>
   <button class="btn btn-ghost reset" onclick={reset}>Tilbakestill til standard</button>
+ </div>
 </div>
 
 <style>
@@ -131,6 +135,11 @@
   .toggle input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform var(--motion); }
   .toggle input:checked { background: var(--accent); border-color: var(--accent); }
   .toggle input:checked::after { transform: translateX(1.25rem); }
+  @media (min-width: 64rem) {
+    .setpage { max-width: 70rem; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: start; padding: var(--s5) var(--s6); }
+    .first { margin-top: 0; }
+    .reset { margin-left: 0; }
+  }
   .note { margin: var(--s4) var(--s1) 0; }
   .reset { margin: var(--s3) auto 0; display: flex; }
 </style>

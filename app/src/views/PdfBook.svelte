@@ -34,9 +34,9 @@
   }
 </script>
 
-<TopBar title="PDF-minnebok" back={() => navigate('meg')} />
+<TopBar wide title="PDF-minnebok" back={() => navigate('meg')} />
 
-<div class="page">
+<div class="page narrowdesk">
   <p class="intro">Lag en bok med minner og bilder fra en periode, til å skrive ut eller ta vare på.</p>
   <div class="card form">
     <div class="two">

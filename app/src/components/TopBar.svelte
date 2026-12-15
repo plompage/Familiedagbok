@@ -1,12 +1,12 @@
 <script>
   import { ArrowLeft } from '@lucide/svelte';
-  let { title, subtitle = '', back = null, actions, children } = $props();
+  let { title, subtitle = '', back = null, wide = false, full = false, actions, children } = $props();
   let h = $state(0);
   // Månedsoverskrifter festes rett under toppfeltet, uansett tekststørrelse
   $effect(() => { if (h) document.documentElement.style.setProperty('--topbar-h', h + 'px'); });
 </script>
 
-<header class="topbar" bind:clientHeight={h}>
+<header class="topbar" class:wide class:full bind:clientHeight={h}>
   <div class="row">
     {#if back}
       <button class="icon-btn" onclick={back} aria-label="Tilbake"><ArrowLeft size={22} aria-hidden="true" /></button>
@@ -34,4 +34,10 @@
   .sub { font-size: var(--fs-xs); color: var(--text-3); }
   .acts { display: flex; align-items: center; gap: var(--s1); margin-right: calc(-1 * var(--s2)); }
   .topbar :global(.below) { max-width: var(--content-w); margin: var(--s2) auto 0; }
+  @media (min-width: 64rem) {
+    .topbar { padding: var(--s4) var(--s6) var(--s3); }
+    .wide .row, .wide :global(.below) { max-width: 76rem; }
+    .full .row, .full :global(.below) { max-width: none; }
+    h1 { font-size: var(--fs-xxl); }
+  }
 </style>

@@ -126,6 +126,13 @@
   .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
   .play { position: absolute; left: var(--s2); bottom: var(--s2); background: rgba(0,0,0,.6); color: #fff; border-radius: 999px; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; }
   .extra { position: absolute; inset: 0; background: rgba(0,0,0,.45); color: #fff; font-size: var(--fs-xl); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  @media (min-width: 64rem) {
+    .n1 .thumb { max-height: 30rem; aspect-ratio: auto; }
+    .n1 .thumb img { max-height: 30rem; }
+    .media.n2 { height: 20rem; }
+    .media.n3, .media.n4 { height: 26rem; grid-template-rows: 1fr 1fr; }
+    .n2 .thumb, .n3 .thumb, .n4 .thumb { aspect-ratio: auto; height: 100%; }
+  }
   .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--border); }
   .loc { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--fs-xs); color: var(--text-2); text-decoration: none; min-height: 2.75rem; }
   a.loc:hover { text-decoration: underline; }

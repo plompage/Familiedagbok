@@ -11,9 +11,9 @@
   ];
 </script>
 
-<TopBar title="Hjelp" back={() => navigate('meg')} />
+<TopBar wide title="Hjelp" back={() => navigate('meg')} />
 
-<div class="page">
+<div class="page narrowdesk">
   <h2 class="section-title">Vanlige spørsmål</h2>
   <div class="card faq">
     {#each faq as [q, a]}

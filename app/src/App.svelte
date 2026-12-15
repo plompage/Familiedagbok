@@ -2,10 +2,12 @@
   import { onMount } from 'svelte';
   import { WifiOff } from '@lucide/svelte';
   import { app, initApp } from './lib/state.svelte.js';
-  import { route, overlays, tab } from './lib/router.svelte.js';
+  import { route, overlays } from './lib/router.svelte.js';
   import { applySettings } from './lib/settings.svelte.js';
   import Toast from './components/Toast.svelte';
   import BottomNav from './components/BottomNav.svelte';
+  import Sidebar from './components/Sidebar.svelte';
+  import { vp } from './lib/viewport.svelte.js';
   import InstallBanner from './components/InstallBanner.svelte';
   import Auth from './views/Auth.svelte';
   import Diary from './views/Diary.svelte';
@@ -65,7 +67,7 @@
     <main id="main" tabindex="-1">
       {#key route.path}<Page />{/key}
     </main>
-    <BottomNav />
+    {#if vp.desktop}<Sidebar />{:else}<BottomNav />{/if}
   </div>
   {#each overlays as o (o.id)}
     {@const C = OVERLAYS[o.type]}

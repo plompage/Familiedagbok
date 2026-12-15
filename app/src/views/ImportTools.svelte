@@ -120,9 +120,9 @@
   }
 </script>
 
-<TopBar title="Import og stedsverktøy" back={() => navigate('meg')} />
+<TopBar wide title="Import og stedsverktøy" back={() => navigate('meg')} />
 
-<div class="page">
+<div class="page narrowdesk">
   <h2 class="section-title">Importer sikkerhetskopi</h2>
   <div class="card box">
     <p>Henter inn minner fra en JSON-fil fra den første versjonen av dagboken, med bilder og steder.</p>

@@ -18,9 +18,10 @@
   const oldApp = new URL('../', location.href).href;
 </script>
 
-<TopBar title="Meg" />
+<TopBar wide title="Meg" />
 
-<div class="page">
+<div class="page mepage">
+ <div class="col">
   <section class="card profile" aria-label="Profil">
     <span class="avatar" aria-hidden="true">{app.member?.display_name?.[0]?.toUpperCase() || '?'}</span>
     <div class="grow">
@@ -44,7 +45,9 @@
     <p class="hint soon">«Min familie» med personer, roller og deling kommer i neste versjon.</p>
   </div>
 
-  <h2 class="section-title">Verktøy</h2>
+  </div>
+ <div class="col">
+  <h2 class="section-title first">Verktøy</h2>
   <ul class="card list">
     <li><button class="list-row" onclick={() => navigate('meg/pdf')}><FileText size={22} aria-hidden="true" /><span class="grow">Lag PDF-minnebok<span class="sub">Last ned en bok med minner og bilder</span></span><ChevronRight size={20} aria-hidden="true" /></button></li>
     <li><button class="list-row" onclick={() => navigate('meg/import')}><Upload size={22} aria-hidden="true" /><span class="grow">Import og stedsverktøy<span class="sub">Hent inn en sikkerhetskopi, eller rydd i stedsnavn</span></span><ChevronRight size={20} aria-hidden="true" /></button></li>
@@ -59,6 +62,7 @@
 
   <button class="btn btn-ghost logout" onclick={signOut}><LogOut size={20} aria-hidden="true" /> Logg ut</button>
   <p class="ver">PluriDiary 2.0 beta</p>
+ </div>
 </div>
 
 <style>
@@ -75,5 +79,11 @@
   .soon { padding: 0 var(--s4) var(--s3); }
   .list { padding: 0; }
   .logout { margin: var(--s5) auto 0; display: flex; color: var(--danger); }
+  @media (min-width: 64rem) {
+    .mepage { max-width: 70rem; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: start; padding: var(--s5) var(--s6); }
+    .first { margin-top: 0; }
+    .logout { margin-left: 0; }
+    .ver { text-align: left; padding-left: var(--s4); }
+  }
   .ver { text-align: center; font-size: var(--fs-xs); color: var(--text-3); margin-top: var(--s2); }
 </style>
